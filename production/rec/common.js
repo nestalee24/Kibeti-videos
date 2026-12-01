@@ -12,7 +12,7 @@ async function launch(profileDir, { dsf = 3 } = {}) {
   await page.clock.install({ time: new Date('2026-12-01T11:40:00+03:00') });
   await page.addInitScript(() => {
     // Hide the developer-only testing link so it never appears on camera.
-    const st = document.createElement('style'); st.textContent = '#kbtest-clear,button.tst[data-a=test]{display:none!important}';
+    const st = document.createElement('style'); st.textContent = '#kbtest-clear,button.tst[data-a=test]{display:none!important} .kb-msg:has(.kbw-dots){display:none!important}';
     document.addEventListener('DOMContentLoaded', () => document.head.appendChild(st));
   });
   return { ctx, page };

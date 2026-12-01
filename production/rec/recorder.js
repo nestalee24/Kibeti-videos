@@ -65,6 +65,17 @@ const SHOTS = require(path.resolve(shotsFile));
       const b = await loc.boundingBox().catch(() => null);
       if (b) log.push({ k: 'rect', name, t: now(), x: b.x, y: b.y, w: b.width, h: b.height });
     },
+    // rectangle of the smallest visible on-top element whose text matches exactly (trimmed)
+    async rectText(name, txt) {
+      const r = await page.evaluate(txt => {
+        const c = [...document.querySelectorAll('body *')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2 && b.top >= 0 && b.bottom <= innerHeight && e.innerText && e.innerText.replace(/\s+/g, ' ').trim().endsWith(txt); });
+        const ok = c.filter(e => { const b = e.getBoundingClientRect(); const h = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return h && (e === h || e.contains(h)); });
+        ok.sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height);
+        let e = ok[0]; if (!e) return null; while (e.parentElement && e.parentElement.innerText.replace(/\s+/g, ' ').trim().endsWith(txt) && e.parentElement.getBoundingClientRect().height < 70) e = e.parentElement;
+        const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height };
+      }, txt);
+      if (r) log.push({ k: 'rect', name, t: now(), ...r });
+    },
     async tapIf(target, opts) { try { return await api.tap(target, opts); } catch (e) { return null; } },
     // tap a <select>, then choose a value (native pickers are not drawn in headless Chrome)
     async select(sel, value, opts = {}) {

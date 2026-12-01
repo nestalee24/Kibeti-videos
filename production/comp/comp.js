@@ -27,21 +27,21 @@
   function clipTime(cl, t) {
     const m = cl.map; let i = 0;
     while (i + 1 < m.length && t >= m[i + 1][0]) i++;
-    const rt = cl.rate || 1;
+    const rt = m[i][2] || cl.rate || 1;
     let c = m[i][1] + (t - m[i][0]) * rt;
     if (i + 1 < m.length) c = Math.min(c, m[i + 1][1]);
     return clamp(c, 0, cl.dur);
   }
   // timeline time at which clip time c is shown (first time)
   function timeOf(cl, c) {
-    const m = cl.map, rt = cl.rate || 1;
+    const m = cl.map;
     for (let i = 0; i < m.length; i++) {
-      const T = m[i][0], c0 = m[i][1];
+      const T = m[i][0], c0 = m[i][1], rt = m[i][2] || cl.rate || 1;
       const segEnd = i + 1 < m.length ? Math.min(m[i + 1][1], c0 + (m[i + 1][0] - T) * rt) : Infinity;
       if (c >= c0 && c <= segEnd) return T + (c - c0) / rt;
       if (i + 1 < m.length && c > segEnd && c < m[i + 1][1]) return m[i + 1][0];
     }
-    return m[0][0] + (c - m[0][1]) / rt;
+    return m[0][0] + (c - m[0][1]) / (m[0][2] || cl.rate || 1);
   }
   function frameAt(cl, c) {
     const fr = cl.frames; let lo = 0, hi = fr.length - 1;
@@ -151,7 +151,7 @@
     // highlights (rings on UI elements, app coords)
     const hl = windowed(ED.highlights, t); const hlEl = $('hl');
     if (hl) { const k = inOut(hl, t, 0.35); if (hlEl.__id !== hl) { hlEl.innerHTML = hl.rects.map(r => `<div class="ring" style="left:${r[0]}px;top:${r[1] + 44}px;width:${r[2]}px;height:${r[3]}px"></div>`).join(''); hlEl.__id = hl; }
-      [...hlEl.children].forEach((d, i) => { const ki = clamp((t - hl.t0 - i * (hl.stagger || 0)) / 0.35, 0, 1) * clamp((hl.t1 - t) / 0.35, 0, 1); d.style.opacity = ki; d.style.transform = `scale(${1.15 - 0.15 * easeOut(ki)})`; }); }
+      [...hlEl.children].forEach((d, i) => { const dl = hl.delays ? hl.delays[i] : i * (hl.stagger || 0); const ki = clamp((t - hl.t0 - dl) / 0.35, 0, 1) * clamp((hl.t1 - t) / 0.35, 0, 1); d.style.opacity = ki; d.style.transform = `scale(${1.15 - 0.15 * easeOut(ki)})`; }); }
     else { hlEl.innerHTML = ''; hlEl.__id = null; }
 
     // title card

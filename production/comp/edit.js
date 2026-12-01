@@ -26,6 +26,18 @@ function place(shot, t0, t1, anchors, opts = {}) {
   if (!fs.existsSync(`${S}/shots_rec/${shot}/meta.json`)) { missing.add(shot); return; }
   const m = M(shot); const dur = m.events.find(e => e.k === 'mark' && e.name === 'end').t;
   const map = anchors.map(([c, T]) => [T, typeof c === 'string' ? mark(shot, c) : c]).sort((a, b) => a[0] - b[0]);
+  // per-segment speed: fit the clip action between consecutive anchors (0.7x–2.2x); the last segment plays at the clip rate
+  const base = opts.rate || 1;
+  for (let i = 0; i < map.length; i++) {
+    if (i + 1 < map.length) {
+      const dT = map[i + 1][0] - map[i][0], dc = map[i + 1][1] - map[i][1];
+      map[i][2] = dT > 0.05 ? Math.max(0.7, Math.min(2.6, dc / dT)) : base;
+      if (dc / dT < 1 && dc / dT > 0.85) map[i][2] = Math.max(base, map[i][2]);
+    } else {
+      const dT = t1 - map[i][0], dc = dur - map[i][1];   // tail: slow down a little rather than freeze, never below 0.75
+      map[i][2] = dT > 0.5 ? Math.max(0.75, Math.min(base, dc / dT)) : base;
+    }
+  }
   clips.push({ id: shot + '@' + t0.toFixed(1), shot, dir: shot + '/', frames: m.frames, events: opts.noHand ? [] : m.events.filter(e => e.k !== 'rect'),
     dur, t0, t1, map, noHand: !!opts.noHand, rate: opts.rate || 1 });
 }
@@ -34,7 +46,7 @@ const XF = 0.35; // crossfade overlap between consecutive clips
 // ---------------- Scene 1 (0–14.3): welcome, features, pull-back ----------------
 place('s1_splash', 0, 3.4 + XF, [[mark('s1_splash', 'load') + 0.9, 0]], { noHand: true });
 place('s1_tour', 3.4, 8.4 + XF, [['money', 3.4]], { noHand: true });
-place('s1_tour', 8.4, SC(2) + XF, [['money', 8.4], ['pull', 9.6]]);
+place('s1_tour', 8.4, SC(2) + XF, [['money', 8.4], ['pull', 10.4]]);
 // ---------------- Scene 2 ----------------
 place('s2_karibu', SC(2), SC(3) + XF, [['start', SC(2)], ['ring', P(2) - 0.4], ['badges', P(3) + 0.5], ['earn', P(3) + 11.5]]);
 // ---------------- Scene 3 ----------------
@@ -53,11 +65,11 @@ place('s6_bills', P(23), P(24) + XF, [['start', P(23) - 0.3]], { rate: 1.35 });
 place('s6_goals', P(24), P(25) + XF, [['start', P(24) - 0.3]], { rate: 1.3 });
 place('s6_shop', P(25), P(26) + XF, [['start', P(25) - 0.3]], { rate: 1.45 });
 place('s6_calc', P(26), P(27) + XF, [['start', P(26) - 0.3]]);
-place('s6_loans', P(27), SC(7) + XF, [['start', P(27) - 0.3], ['sim', W(27, 'simulate') - 0.3]], { rate: 1.25 });
+place('s6_loans', P(27), SC(7) + XF, [['start', P(27) - 0.3], ['sim', P(27) + 12.0]], { rate: 1.25 });
 // ---------------- Scene 7 ----------------
 place('s7_hub', SC(7), P(29) + XF, [['start', SC(7) + 1.0]]);
 place('s7_sale', P(29), P(30) + XF, [['start', P(29) - 0.4]]);
-place('s7_quote', P(30), P(31) + XF, [['start', P(30) - 0.5], ['quote', W(30, 'Price') - 0.2], ['invoice', W(30, 'invoice') - 0.6]]);
+place('s7_quote', P(30), P(31) + XF, [['start', P(30) - 0.5], ['quote', W(30, 'commission') - 0.3], ['invoice', W(30, 'invoice') - 0.6]]);
 place('s7_route', P(31), P(32) + XF, [['start', P(31) - 0.3]]);
 place('s7_revenue', P(32), P(33) + XF, [['start', P(32) - 0.3]]);
 place('s7_cash', P(33), P(34) + XF, [['start', P(33) - 0.3]]);
@@ -76,17 +88,17 @@ place('s9_year', P(44), P(45) + XF, [['start', P(44) - 0.3]]);
 place('s9_points', P(45), P(46) + XF, [['start', P(45) - 0.3], ['circle', W(45, 'chama') - 1.2]]);
 place('s9_invite', P(46), SC(10) + XF, [['start', P(46) - 0.3]]);
 // ---------------- Scene 10 ----------------
-place('s10_privacy', SC(10), P(48) + XF, [['start', SC(10) + 1.0], ['dark', W(47, 'dark') - 1.0]]);
+place('s10_privacy', SC(10), P(48) + XF, [['start', SC(10) + 0.8], ['toggled', W(47, 'Hide') + 0.5], ['plan', W(47, 'Hide') + 1.6], ['back', W(47, 'Hide') + 3.8], ['dark', W(47, 'dark') + 0.2]]);
 place('s10_share', P(48), SC(11) + XF, [['start', P(48) - 0.3], ['help', W(48, 'hand') - 0.8]]);
 // ---------------- Scene 11: montage + pull back + end card ----------------
 const m0 = SC(11);
 place('s3_guest', m0, m0 + 4.2 + XF, [['save', m0 - 0.6]]);
 place('s7_sale', m0 + 4.2, m0 + 8.4 + XF, [['start', m0 + 4.2 - 2.0]]);
 place('s8_portfolio', m0 + 8.4, m0 + 12.6 + XF, [['start', m0 + 8.4 - 9.5]]);
-place('s1_tour', m0 + 12.6, 600, [['pull', m0 + 12.9]]);
+place('s1_tour', m0 + 12.6, 600, [['pull', m0 + 15.5]]);
 
 // ---------------- camera ----------------
-const R = { x: 1250, y: 545, s: 1.0, ry: -9, rx: 3, rz: 0 };          // resting: phone right of centre
+const R = { x: 1250, y: 545, s: 1.1, ry: -9, rx: 3, rz: 0 };          // resting: phone right of centre
 const C = { x: 960, y: 545, s: 1.0, ry: -2, rx: 2, rz: 0 };           // centred
 const focus = (sx, sy, s, fx = 1080, fy = 540, extra = {}) => ({ x: fx - s * (13 + sx - 208), y: fy - s * (57 + sy - 435), s, ry: -4, rx: 1, rz: 0, ...extra });
 const cam = [];
@@ -100,9 +112,9 @@ key(9.0, { ...C, s: 1.0 });                                             // pull 
 key(13.6, { ...C, s: 0.96 });
 // generic: for each scene, settle phone to the right, then subtle push-ins per clip
 const scenes = [2, 3, 4, 5, 6, 7, 8, 9, 10];
-for (const n of scenes) { key(SC(n) - 0.2, cam[cam.length - 1] && n === 2 ? { ...C, s: 0.96 } : { ...R, s: 0.98 }); key(SC(n) + 1.2, { ...R, s: 1.0 }); }
+for (const n of scenes) { key(SC(n) - 0.2, cam[cam.length - 1] && n === 2 ? { ...C, s: 0.96 } : { ...R, s: 1.06 }); key(SC(n) + 1.2, { ...R }); }
 // targeted push-ins (focus on what the narration talks about)
-const push = (t0, t1, sx, sy, s = 1.45) => { key(t0, { ...R, s: 1.0 }); key(t0 + 0.9, focus(sx, sy, s)); key(t1 - 0.9, focus(sx, sy + 10, s)); key(t1, { ...R, s: 1.0 }); };
+const push = (t0, t1, sx, sy, s = 1.45) => { key(t0, { ...R }); key(t0 + 0.9, focus(sx, sy, s)); key(t1 - 0.9, focus(sx, sy + 10, s)); key(t1, { ...R }); };
 push(P(2) - 0.2, P(3) - 0.3, 195, 300, 1.5);              // Make / Grow / Protect ring
 push(P(3) + 0.5, P(3) + 9.5, 195, 390, 1.55);             // not a loan app, not a betting app, no PIN
 push(P(7) + 0.4, P(8) + 2.5, 195, 220, 1.4);              // KES 8,757 a month
@@ -113,7 +125,7 @@ push(P(42) + 0.4, P(43) - 0.4, 195, 700, 1.3);            // chat typing
 cam.sort((a, b) => a.t - b.t);
 // remove keys that fall inside a push window from the generic pass (keep order sane)
 // ending: centre and gently pull back
-key(SC(11) - 0.2, { ...R, s: 1.0 }); key(SC(11) + 0.8, { ...C, s: 1.02 }); key(m0 + 12.6, { ...C, s: 1.02 }); key(m0 + 21, { ...C, s: 0.84, ry: 4, rx: 5 });
+key(SC(11) - 0.2, { ...R }); key(SC(11) + 0.8, { ...C, s: 1.02 }); key(m0 + 12.6, { ...C, s: 1.02 }); key(m0 + 21, { ...C, s: 0.84, ry: 4, rx: 5 });
 key(600, { ...C, s: 0.82, ry: 5, rx: 5 });
 cam.sort((a, b) => a.t - b.t);
 
@@ -123,6 +135,10 @@ const hl = (t0, t1, shot, names, stagger = 0) => {
   const rs = names.map(n => rect(shot, n)).filter(Boolean).map(r => [r.x - 4, r.y - 4, r.w + 8, r.h + 8]);
   if (rs.length) highlights.push({ t0, t1, rects: rs, stagger });
 };
+{ const fab = ['Save to a goal', 'Add an investment', 'Log a sale', 'I received money', 'I spent money', 'Paste M-Pesa SMS'];
+  const at = [W(18, 'Save'), W(18, 'investment'), W(18, 'sale'), W(18, 'in'), W(18, 'out'), W(18, 'paste')];
+  const rs = fab.map(n => rect('s5_fab_sms', 'fab_' + n));
+  if (rs.every(Boolean)) highlights.push({ t0: at[0] - 0.2, t1: W(18, 'paste') + 1.6, rects: rs.map(r => [r.x - 4, r.y - 3, r.w + 8, r.h + 6]), delays: at.map(x => x - at[0]) }); }
 hl(3.6, 8.2, 's1_tour', ['tile_Left to spend', 'tile_Saved', 'tile_Invested', 'tile_Owed', 'nav_today', 'nav_money', 'nav_biz', 'nav_you', 'nav_fab'], 0.42);
 hl(W(20, 'debt') - 0.2, P(21) - 0.5, 's6_quick', ['qa_Debt-free date', 'qa_Quick net worth', 'qa_Retirement check', 'qa_Cash for the week'], 1.0);
 hl(W(36, 'SACCO') - 0.3, P(37) - 0.4, 's8_portfolio', ['chip_SACCO', 'chip_Bank deposit', 'chip_T-bills', 'chip_Land'], 0.7);
