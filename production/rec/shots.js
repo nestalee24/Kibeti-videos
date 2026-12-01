@@ -195,7 +195,8 @@ module.exports = {
     from: 'a6g', prep: async page => { await home(page); await go(page, 'money'); },
     run: async a => {
       await a.tap('Shopping list', { after: 1400 }); await a.tap({ sel: 'button', text: '2,000' }, { after: 600 });
-      await a.tap('Start shopping', { after: 1300 }); await a.tapIf('Stop camera', { after: 500 });
+      await a.eval(() => { window._kbShopScan = function () {}; });   // no camera in the recording browser
+      await a.tap('Start shopping', { after: 1500 });
       await a.tap({ sel: 'button', text: 'Bread' }, { after: 900 });
       await a.type('#ks-a-name', 'Festive bread 600g'); await a.type('#ks-a-price', '85', { after: 300 });
       await a.tap({ sel: '#ks-a-ok' }, { after: 1000 });
@@ -208,7 +209,8 @@ module.exports = {
     from: 'a6g', prep: async page => { await home(page); await go(page, 'money'); },
     run: async a => {
       await a.tap('Free calculators', { after: 1500 }); await a.type('#kbft-paye', '80000', { after: 2500 });
-      await a.tap({ sel: 'button:text-is("M-Pesa")' }, { after: 3000 });
+      await a.tap({ sel: 'button:text-is("M-Pesa")' }, { after: 1200 });
+      await a.type('input[placeholder="e.g. 5,000"]', '5000', { after: 2500 });
     },
   },
   s6_loans: {
@@ -226,7 +228,7 @@ module.exports = {
       const vals = ['SACCO development loan', '120000', '8500', '', '14'];
       for (let i = 0; i < 5; i++) if (vals[i]) await a.type(sheetInputs + ' >> nth=' + i, vals[i], { cps: 16 });
       await a.tap({ sel: '#kbAskYes' }, { after: 2000 });
-      a.mark('sim'); await a.tapIf({ sel: 'button:text-is("+")' }, { after: 1100 }); await a.tapIf({ sel: 'button:text-is("+")' }, { after: 1800 });
+      a.mark('sim'); await a.tapIf({ sel: 'button:text-is("+")', nth: 1 }, { after: 1100 }); await a.tapIf({ sel: 'button:text-is("+")', nth: 1 }, { after: 1800 });
     },
   },
   s6_networth: {
@@ -260,6 +262,7 @@ module.exports = {
       await page.fill('#spc-line-notes-1', 'Year-end staff party, 120 guests');
       await page.click('#spc-save-btn'); await page.waitForTimeout(1800);
       await page.locator('button').filter({ visible: true }).filter({ hasText: 'Send quote' }).first().click(); await page.waitForTimeout(1800);
+      { const l = page.locator('button').filter({ visible: true }).filter({ hasText: 'do this later' }); if (await l.count()) { await l.first().click(); await page.waitForTimeout(800); } }
       await page.locator('button').filter({ visible: true }).filter({ hasText: 'Add custom item' }).first().click(); await page.waitForTimeout(900);
       await page.fill('input[placeholder="Product / service name"]', 'Buffet catering, per guest');
       await page.fill('input[placeholder="e.g. 100"]', '450');
@@ -271,7 +274,8 @@ module.exports = {
     },
     run: async a => {
       await a.tap('Sales plan', { after: 2000 }); await a.scroll(260, 1200); await a.wait(1200);
-      a.mark('quote'); await a.tap({ sel: 'button', text: 'Send quote' }, { after: 2200 });
+      a.mark('quote'); await a.tap({ sel: 'button', text: 'Send quote' }, { after: 1500 });
+      await a.tapIf({ sel: 'button', text: 'do this later' }, { after: 1200 });
       await a.scroll(420, 1400); await a.wait(1200);
       a.mark('invoice'); await a.tap({ sel: 'button', text: 'Generate Invoice' }, { after: 3000 }); await a.scroll(300, 1300); await a.wait(1500);
     },
