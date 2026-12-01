@@ -1,0 +1,77 @@
+login
+c:text=Employed + Side Hustle
+f:#kj-qw-hs=>80000
+f:#kj-qw-hh=>15000
+c:#kj-qw-go
+w:1500
+c:button:visible:has-text("Continue →")
+c:text=Understand where my money goes
+c:text=Save more consistently
+c:text=Build or grow my business
+c:button:visible:has-text("Next, which")
+c:text=This one >> nth=0
+c:text=Beti, Warm
+w:1000
+c:text=7:00 AM
+c:button:visible:has-text("Lock it in")
+w:2000
+t:Yes, that’s right
+w:5000
+name
+e:activatePremium()
+w:2500
+t:Skip, let’s get started
+w:1000
+c:#k2-tab-money
+w:800
+t:Income
+w:1200
+t:Save and plan my spending
+w:1500
+c:#ab-type-employed
+f:#ab-gross=>80000
+t:30–34
+w:600
+t:Next: review and edit my budget
+w:1500
+c:#abBtnApply
+w:2500
+c:#k2-back
+w:1000
+t:My Savings
+t:Start my first goal
+t:School Fees
+f:#goalTarget=>120000
+f:#goalSaved=>15000
+f:#goalDate=>2027-12-01
+t:Create goal
+w:1200
+t:Done
+w:900
+b:button|+ Add|0
+w:1000
+t:Emergency Fund
+f:#goalTarget=>60000
+f:#goalSaved=>42000
+f:#goalDate=>2027-09-30
+t:Create goal
+w:1200
+t:Done
+w:900
+b:button|+ Add|0
+w:1000
+t:Land / Plot
+f:#goalName=>Plot in Kitengela
+f:#goalTarget=>300000
+f:#goalSaved=>85000
+f:#goalDate=>2031-06-30
+t:Create goal
+w:1200
+t:Done
+w:800
+s:seed_goals
+c:#k2-back
+w:800
+t:Cash flow
+w:1500
+s:seed_cash

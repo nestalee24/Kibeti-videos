@@ -99,7 +99,7 @@ Timings are targets. The final cut follows the recorded voice, ±5 s per scene.
 > Kibeti isn't just numbers. It's a coach.
 > Ask anything in chat — or just type "lunch, three-fifty", and it's logged.
 > Your ninety-day journey gives you one short lesson a day. Step by step, you grow — from Soil, to Sprout, to Root… all the way to Farm.
-> Your year view shows what's coming — paydays, school fees terms, and the busy seasons — so you can plan ahead, not catch up.
+> Your year view shows what's coming — paydays, school terms, and the busy seasons — so you can plan ahead, not catch up.
 > Earn points and badges along the way. Bring your chama or your friends into a Money Circle, and grow together.
 > And when you invite someone you know, you earn too — twenty percent for twelve months, then five percent for life.
 
