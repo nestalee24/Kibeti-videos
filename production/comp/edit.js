@@ -62,7 +62,7 @@ place('s7_route', P(31), P(32) + XF, [['start', P(31) - 0.3]]);
 place('s7_revenue', P(32), P(33) + XF, [['start', P(32) - 0.3]]);
 place('s7_cash', P(33), P(34) + XF, [['start', P(33) - 0.3]]);
 place('s7_team', P(34), P(35) + XF, [['start', P(34) - 0.3]]);
-place('s7_payroll', P(35), SC(8) + XF, [['start', P(35) - 0.3]]);
+place('s7_payroll', P(35), SC(8) + XF, [['start', P(35) - 0.3], ['payslip', W(35, 'payslips') - 0.6]], { rate: 1.15 });
 // ---------------- Scene 8 ----------------
 place('s8_portfolio', SC(8), P(37) + XF, [['start', SC(8) + 1.0]]);
 place('s8_proj', P(37), P(38) + XF, [['start', P(37) - 0.3]]);
@@ -170,7 +170,7 @@ const callouts = [
   co(P(31) + 0.3, P(32) - 0.4, 'Route plan', 'Plan customer visits and track every trip.'),
   co(P(32) + 0.3, P(33) - 0.4, 'Targets and break-even', 'Know exactly when you start making profit.'),
   co(P(33) + 0.3, P(34) - 0.4, 'Cash flow, three months ahead'),
-  co(P(34) + 0.3, P(35) - 0.4, 'Selling with a team?', 'Targets, approvals and commission in one place.'),
+  co(P(34) + 0.3, P(35) - 0.4, 'Selling with a team? Meet Mauzo360', 'Reps, routes, targets and commission.'),
   co(P(35) + 0.3, SC(8) - 0.5, 'Payroll made simple', 'PAYE, NSSF, SHIF, payslips and P9A forms.'),
   co(P(36) + 0.3, P(37) - 0.4, 'Everything you own', 'SACCO, savings, T-bills… even property.'),
   co(P(37) + 0.3, P(38) - 0.4, 'Ten-year projections', 'After inflation, and if you do nothing.'),

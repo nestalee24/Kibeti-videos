@@ -64,7 +64,7 @@ Timings are targets. The final cut follows the recorded voice, ±5 s per scene.
 > Build your spending plan the way an expert would — Kibeti's *Auto Budget* fills in each category from your pay, and you can change any line.
 > Then track what you *actually* spend against that plan. Log it as you go, or paste your M-Pesa messages.
 > Add your rent, internet, insurance and licences, and Kibeti remembers every due date for you.
-> Set as many savings goals as you like, and watch each one grow.
+> Set your savings goals, and watch each one grow.
 > Going shopping? Set an amount, and add items as you go, so you stay within budget at the till.
 > And there are free calculators too — for your pay, M-Pesa charges, Fuliza, and your business — no sign-up needed.
 > And if you have loans — even Fuliza — Kibeti helps you track them, simulate payments, and see your debt-free date. Everything adds up to one number: your net worth.
@@ -79,7 +79,7 @@ Timings are targets. The final cut follows the recorded voice, ±5 s per scene.
 > On the road? Plan your customer visits on a map, and track every trip.
 > Set revenue targets, see your actuals, and know your break-even point — so you know exactly when you start making profit.
 > Look three months ahead with your cash flow, so a slow month never catches you by surprise.
-> Selling with a team? Add your sales people, set their targets, approve their quotes, and see everyone's commission in one place.
+> Selling with a team? Meet Mauzo360. Kibeti keeps your own sales simple, and Mauzo360 runs a whole team: reps, routes, targets and commission.
 > And when you have staff, Kibeti works out PAYE, NSSF and SHIF for each person, prints their payslips, and prepares the P9A forms at the end of the year.
 
 ## SCENE 8 · Grow your money — 6:55–7:50

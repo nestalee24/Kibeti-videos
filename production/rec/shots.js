@@ -19,6 +19,7 @@ async function open(page, { doLogin = true } = {}) {
       if (await b.count()) { await b.first().click(); await page.waitForTimeout(900); }
     }
     await closeSheets(page);
+    await page.evaluate(() => { try { const u = JSON.parse(localStorage.getItem('kibeti_user') || '{}'); u.businessName = 'Wanjiru’s Bakes & Catering'; localStorage.setItem('kibeti_user', JSON.stringify(u)); } catch (e) {} });
     await nameUser(page); await page.evaluate(() => document.getElementById('k2-tab-money').click()); await page.waitForTimeout(400);
     await page.evaluate(() => document.getElementById('k2-tab-today').click()); await page.waitForTimeout(1200);
   }
@@ -98,7 +99,7 @@ module.exports = {
       a.mark('salary'); await a.type('#kj-qw-hs', '80000'); await a.type('#kj-qw-hh', '15000', { after: 400 });
       await a.tap({ sel: '#kj-qw-go' }, { after: 2600 });
       a.mark('slide'); await a.scroll(330, 1300); await a.wait(600);
-      await a.drag('#kj-h-when', 0.25, 1300); await a.drag('#kj-h-grow', 0.62, 1300); await a.wait(1500);
+      await a.drag('#kj-h-when', 0.62, 1300); await a.drag('#kj-h-grow', 0.40, 1300); await a.wait(1500);
       a.mark('help'); await a.tap({ sel: 'button', text: 'Continue →' }, { after: 1300 });
       await a.tap('Understand where my money goes', { after: 500 }); await a.tap('Save more consistently', { after: 500 });
       await a.tap('Build or grow my business', { after: 700 });
@@ -159,7 +160,14 @@ module.exports = {
   },
   s6_track: {
     from: 'a5', prep: async page => { await home(page); await go(page, 'money'); },
-    run: async a => { await a.tap('Track spending', { after: 2200 }); await a.scroll(420, 1500); await a.wait(2200); await a.scroll(380, 1400); await a.wait(1500); },
+    run: async a => {
+      await a.tap('Track spending', { after: 2200 }); await a.scroll(300, 1200); await a.wait(600);
+      await a.tap({ sel: 'button', text: 'Log it now' }, { after: 1100 });
+      await a.type('#qlAmount', '150', { after: 300 });
+      await a.tap({ sel: '#qlDescBtn' }, { after: 900 }); await a.tap('Transport & Mobility', { after: 700 });
+      await a.tap('Matatu / PSV fares', { after: 700 }); await a.tap({ sel: 'button:text-is("Save")' }, { after: 1500 });
+      await a.tap({ sel: '#k2-tab-money' }, { after: 2600 });
+    },
   },
   s6_bills: {
     from: 'a5', save: 'a6b',
@@ -249,7 +257,8 @@ module.exports = {
   s7_quote: {
     from: 'a7s', save: 'a7q',
     prep: async page => {
-      await home(page); await go(page, 'biz', 'Sales plan');
+      await home(page); await page.evaluate(() => localStorage.setItem('kibeti_nudge_expenses_done', '1'));
+      await go(page, 'biz', 'Sales plan');
       await page.locator('button').filter({ visible: true }).filter({ hasText: 'Add Client' }).first().click(); await page.waitForTimeout(1200);
       const ln = page.locator('input[placeholder="e.g. Shoes"]');
       if (await ln.count()) {
@@ -273,6 +282,8 @@ module.exports = {
       await go(page, 'biz');
     },
     run: async a => {
+      // the app shows a 30 s "Preparing your PDF…" progress pill after any 📄 button; the headless browser never finishes it
+      await a.eval(() => { const st = document.createElement('style'); st.textContent = '.kb-msg:has(.kbw-dots){display:none!important}'; document.head.appendChild(st); });
       await a.tap('Sales plan', { after: 2000 }); await a.scroll(260, 1200); await a.wait(1200);
       a.mark('quote'); await a.tap({ sel: 'button', text: 'Send quote' }, { after: 1500 });
       await a.tapIf({ sel: 'button', text: 'do this later' }, { after: 1200 });
@@ -285,17 +296,24 @@ module.exports = {
   s7_cash: { from: 'a7q', prep: async page => { await home(page); await go(page, 'biz'); }, run: async a => { await a.tap('Cash flow', { after: 2500 }); await a.scroll(300, 1300); await a.wait(2000); } },
   s7_team: {
     from: 'a7q', prep: async page => { await home(page); await go(page, 'biz'); },
-    run: async a => { await a.tap('Sales plan', { after: 1800 }); await a.tap({ sel: '#rsnav-commission' }, { after: 2500 }); await a.scroll(300, 1300); await a.wait(2000); },
+    run: async a => { await a.tap('Sales plan', { after: 1500 }); await a.rect('mauzo', { sel: '#kbMauzo' }); await a.wait(6500); },
   },
   s7_payroll: {
     from: 'a7q', save: 'a7p', prep: async page => { await home(page); await go(page, 'biz'); },
-    run: async a => { await a.tap('Payroll and staff', { after: 2200 }); await a.tap({ sel: 'button', text: 'Add Staff' }, { after: 1500 }); await a.wait(2000); },
+    run: async a => {
+      await a.tap('Payroll and staff', { after: 2000 }); await a.tap({ sel: 'button', text: 'Add Staff' }, { after: 1200 });
+      await a.type('#stf-name', 'Achieng Otieno', { cps: 14 }); await a.type('#stf-role', 'Baker’s assistant', { cps: 14 });
+      await a.type('#stf-amt', '24000', { after: 1800 });
+      await a.tap({ sel: 'button:text-is("Save")' }, { after: 1500 }); await a.scroll(380, 1300); await a.wait(1200);
+      a.mark('payslip'); await a.tap({ sel: 'button', text: 'Payslip' }, { after: 2200 }); await a.scroll(320, 1300); await a.wait(1500);
+    },
   },
   // ---------------- Scene 8 ----------------
   s8_portfolio: {
     from: 'a7p', save: 'a8', prep: async page => { await home(page); await go(page, 'money'); },
     run: async a => {
-      await a.tap('Portfolio', { after: 1800 }); await a.tap({ sel: '.screen.active button', text: 'Start' }, { after: 1300 });
+      await a.tap('Portfolio', { after: 1600 }); await a.tapIf({ sel: 'button', text: 'Take me to My Investments' }, { after: 900 });
+      await a.tap({ sel: '.screen.active button', text: 'Start' }, { after: 1300 });
       for (const c of ['MMF', 'SACCO', 'T-bills', 'Land', 'Bank deposit']) await a.rect('chip_' + c, { sel: 'button', text: c, nth: 0 }).catch(() => {});
       await a.type('input[placeholder="Tap to type"]', '245000', { after: 500 });
       await a.tap({ sel: 'button', text: '🤝 SACCO' }, { after: 2500 });

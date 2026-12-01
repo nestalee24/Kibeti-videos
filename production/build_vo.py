@@ -20,7 +20,7 @@ for block in re.split(r"\n## ", script)[1:]:
 
 SAY = [  # pronunciation helpers (display text keeps the original)
     (r"\*", ""), (r"PAYE", "P.A.Y.E."), (r"P9A", "P nine A"), (r"IPOs", "I.P.O.s"),
-    (r"T-bills", "T bills"), (r"SACCO", "Sacco"), (r"SHIF", "S.H.I.F."), (r"PIN", "PIN"),
+    (r"T-bills", "T bills"), (r"Mauzo360", "Mauzo three-sixty"), (r"SACCO", "Sacco"), (r"SHIF", "S.H.I.F."), (r"PIN", "PIN"),
     (r" — ", ", "), (r"“|”|\"", ""),
 ]
 def say(t):
@@ -120,3 +120,9 @@ async def main():
     print("duration", len(y) / SR)
 
 asyncio.run(main())
+
+# Mastering: rumble cut, a little warmth and presence, gentle de-essing and compression, a very light room.
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{OUT}/vo_raw.wav", "-af",
+                "highpass=f=75,equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=3200:t=q:w=1.2:g=1.2,deesser=i=0.35,"
+                "acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,aecho=0.85:0.6:19|31:0.07|0.045,alimiter=limit=0.89",
+                "-ar", "48000", f"{OUT}/vo.wav"], check=True)
