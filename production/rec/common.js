@@ -1,8 +1,9 @@
 // Shared browser setup for exploring and recording the Kibeti app.
 const { chromium } = require('playwright');
 const APP = 'file:///home/user/Kibeti-videos/src/kibeti.html';
-async function launch(profileDir, { dsf = 3 } = {}) {
+async function launch(profileDir, { dsf = 4 } = {}) {
   const ctx = await chromium.launchPersistentContext(profileDir, {
+    args: [`--force-device-scale-factor=${dsf}`],   // makes CDP screencast frames full device resolution
     viewport: { width: 390, height: 844 }, deviceScaleFactor: dsf, isMobile: true, hasTouch: true,
     timezoneId: 'Africa/Nairobi', locale: 'en-KE',
     userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36',

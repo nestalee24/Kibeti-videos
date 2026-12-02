@@ -1,122 +1,129 @@
 # Kibeti — "Your helping hand" · 10-minute walkthrough
 
-**Narrator:** Kenyan English, female (Asilia) · warm, unhurried, ~140 words/min with natural breaths
-**Picture:** Kibeti's real interface on a phone, with smooth camera moves. Only hands and the device are shown, never a face.
-**Music:** soft Afro-acoustic / light marimba bed, ducked under the voice
-**Sample user in the demo:** *Wanjiru*: salaried at KES 80,000 a month, with a side hustle making about KES 15,000
+**Narrator:** Charon (Google Gemini TTS), with the style prompt *"Natural well spoken urban Kenyan man with a rich, urban well spoken Kenyan accent"*. Relaxed, conversational, ~140 words a minute, natural breaths and pauses.
+**Picture:** Kibeti's real interface on a phone, captured at 2.5× pixel density and rendered in 4K (3840×2160). Papercut and hand-drawn doodle layers sit around the phone (see *Visual style*). Only hands and the device are shown, never a face.
+**Music:** three lofi / chill jazz-hop tracks supplied by the client, chained with crossfades. The bed sits at −25 dB under the voice and rises gently in the pauses between scenes.
+**Sample user in the demo:** *Wanjiru*: salaried at KES 80,000 a month, with a side hustle (baking and catering) making about KES 15,000.
 
-Timings are targets. The final cut follows the recorded voice, ±5 s per scene.
+Timings are targets. The final cut follows the recorded voice.
+
+## Visual style
+
+- **Hook (0:00–0:03):** no slow fade-in. Frame 0 is already moving: torn-paper cut-outs (an M-Pesa slip, coins, a school-fees goal card, a little paper plot of land) tumble in around the phone. The phone is already sliding into frame, and **"Welcome to Kibeti!"** lands on a taped paper banner. *(papercut-explainer: hook rules)*
+- **Scene titles:** taped paper banners (heavy caps on cream paper, slightly rotated) with a paper-tear wipe between scenes. *(papercut)*
+- **Feature call-outs:** hand-drawn marker doodles that draw themselves on: circles, underlines and arrows pointing at the feature being named. *(anidoodle)*
+- **Background:** warm kraft-paper and cream backdrop with soft paper grain, plus a few muted paper shapes drifting in parallax, so the frame is never still.
 
 ---
 
-## SCENE 1 · Welcome — 0:00–0:15  *(your script, unchanged)*
+## SCENE 1 · Welcome — 0:00–0:15  *(client script)*
 
 | Time | Picture | Voice |
 |---|---|---|
-| 0:00–0:03 | Warm, softly lit desk scene. Text overlay **"Welcome to Kibeti!"** Slow dolly / push-in toward a phone showing the Kibeti splash screen ("Money, with someone in your corner"). | *(music only)* |
-| 0:03–0:08 | The interface comes to life: features highlight one by one (Home, Money, Business, Me, the + button). The camera pans across the screen. | *(music only)* |
-| 0:08–0:15 | Camera slowly pulls back to reveal hands confidently tapping through Kibeti. | "Think of us as your helping hand, guiding you to achieve your goals with ease." |
+| 0:00–0:03 | Mid-action papercut hook: paper props tumble in, the phone slides up showing the Kibeti splash screen, and the camera pushes in. Banner: **"Welcome to Kibeti!"** | *(music)* |
+| 0:03–0:08 | The interface comes to life: Home, Money, Business, Me and the + button light up one by one, with doodle circles drawing on. The camera pans across the screen. | *(music)* |
+| 0:08–0:15 | The camera pulls back to reveal a hand confidently tapping through Kibeti. | "Think of us as your helping hand, guiding you to achieve your goals with ease." |
 
 ## SCENE 2 · What Kibeti is — 0:15–0:50
 
-**Picture:** The "Karibu" onboarding card. The Make / Grow / Protect ring animates in, then the badges "Not a loan app", "Not a betting app" and "No PIN asked" pop in.
+**Picture:** The "Karibu" onboarding card: the Make / Grow / Protect ring, then the "Not a loan app", "Not a betting app" and "No PIN asked" badges.
 
-> Karibu. Kibeti is your money coach… in your pocket.
-> It helps you do three things: **make** more money, **grow** the money you have, and **protect** it.
-> And just so we're clear from the start — Kibeti is not a loan app. It is not a betting app. We never ask for your PIN. Your M-Pesa and your bank money… stay yours.
+> Karibu! So, what is Kibeti? Think of it as a money coach that lives right in your pocket.
+> It helps you do three simple things: make more money, grow what you already have, and protect it.
+> Now, let me be clear from the start. Kibeti is not a loan app, and it's not a betting app. We will never ask for your PIN. Your M-Pesa and your bank money stay exactly where they are: with you.
 
 ## SCENE 3 · Start free with a goal — 0:50–1:45
 
-**Picture:** "Start free" → type "Wanjiru" → the goal grid → tap **School fees** → enter KES 120,000, 1 year, KES 15,000 saved → **Save my goal** → the result card counts up to "KES 8,757 a month".
+**Picture:** "Start free" → type "Wanjiru" → goal grid → **School fees** → KES 120,000, 1 year → **Save my goal** → "KES 8,757 a month".
 
-> Getting started takes less than a minute. Tap *Start free*, tell us your first name… and pick something you're saving for.
-> School fees, a plot, rent deposit, a car, a wedding, stock for your business — whatever matters to you.
-> Wanjiru needs one hundred and twenty thousand shillings for school fees, in a year. She already has fifteen thousand.
-> And just like that, Kibeti shows her exactly what to put aside: about eight thousand, seven hundred a month… two thousand a week… or just under three hundred shillings a day.
+> Getting started takes less than a minute. Tap Start free, type your first name, and choose what you're saving for.
+> School fees, a plot, a rent deposit, a car, your wedding, stock for the business. Whatever matters to you.
+> Take Wanjiru. She needs one hundred and twenty thousand shillings for school fees, in a year, and she's already put aside fifteen thousand.
+> And just like that, Kibeti tells her exactly what to set aside: about eight thousand seven hundred a month. That's two thousand a week, or just under three hundred bob a day.
 > Small, clear steps. No guesswork.
-> Want to add another goal? Go ahead — an emergency fund, a holiday, a plot in Kitengela. Kibeti adds them all up, and gives you one simple number to aim for every month.
+> Got another goal? Add it. An emergency fund, a holiday, that plot in Kitengela. Kibeti adds everything up and gives you one simple number to aim for every month.
 
 ## SCENE 4 · A plan built around you — 1:45–3:05
 
-**Picture:** "How do you earn money?" → Employed + Side Hustle → salary and hustle figures → the "Your two incomes, worked out" card (take-home KES 57,877) → the full-time slider moves → "What do you want help with?" (multi-select) → "Which one matters most?" → the three coaches → pick Beti → check-in time 7:00 AM → "Lock it in".
+**Picture:** "How do you earn money?" → Employed + Side Hustle → salary and hustle → take-home KES 57,877 → full-time sliders → "What do you want help with?" → priority → the three coaches → Beti → 7:00 AM → "Lock it in".
 
-> Next, Kibeti gets to know you. How do you earn — a salary, a business, or both?
-> Wanjiru has a job *and* a side hustle. So Kibeti works out her real take-home pay — after PAYE, NSSF, SHIF and the Housing Levy — and puts her hustle next to it.
-> Then it answers the big question: *when could I go full-time on my business?* Slide the date, slide the growth rate… and see what it would take.
-> Tell Kibeti what you want help with — understanding where your money goes, saving more consistently, growing your business, or getting out of debt — and choose what matters most right now.
-> Then pick your pocket coach. Kibe is direct — straight numbers, no softening. Beti is warm and celebrates every small step. Tibi is loyal, and cheers you on through the hard days.
-> Finally, choose a check-in time that fits your day. Before work, at lunch, or in the evening. Lock it in… and you're home.
+> Next, Kibeti gets to know you. How do you earn your money? A salary, a business, or a bit of both?
+> Wanjiru has a job and a side hustle. So Kibeti works out her real take-home pay, after PAYE, NSSF, SHIF and the Housing Levy, and puts her hustle right next to it.
+> Then it answers the big question: when could I go full-time on my business? Move the date, move the growth rate, and see exactly what it would take.
+> Tell Kibeti what you'd like help with. Understanding where your money goes, saving more consistently, growing the business, or getting out of debt. Then pick the one that matters most right now.
+> Now choose your pocket coach. Kibe is direct: straight numbers, no sugar-coating. Beti is warm, and she celebrates every small win. And Tibi is loyal, cheering you on through the tough days.
+> Finally, pick a check-in time that fits your day: before work, over lunch, or in the evening. Lock it in, and you're home.
 
 ## SCENE 5 · Home and the + button — 3:05–3:50
 
-**Picture:** The Home screen, "Good morning", with the Day 1 coaching notification sliding in → the "Your first 5 minutes" checklist → the streak and Seeds chips → tap **+** to fan out the quick actions → close-up on "Paste M-Pesa SMS".
+**Picture:** Home, "Good morning, Wanjiru" → "Your first 5 minutes" → Money Run → the **+** menu → "Paste M-Pesa SMS".
 
-> Every morning, Home shows you what's next. Your first five minutes are a few quick wins — each one earns you Seeds, Kibeti's rewards.
-> Your daily *Money Run* takes just a few minutes, and your streak keeps you going. Miss a day? Just come back the next. Sustainable, not perfect.
-> And the green plus button is always one tap away. Save to a goal, add an investment, log a sale, record money in or money out… or simply paste an M-Pesa message, and Kibeti does the rest.
+> Every morning, Home shows you what's next. Your first five minutes are a few quick wins, and each one earns you Seeds, Kibeti's rewards.
+> Your daily Money Run takes just a few minutes, and your streak keeps you going. Missed a day? No stress. Just come back tomorrow. It's about sustainable, not perfect.
+> And that green plus button is always one tap away. Save to a goal, add an investment, log a sale, record money in or money out. Or simply paste an M-Pesa message, and let Kibeti do the rest.
 
 ## SCENE 6 · Money: plan, track, save — 3:50–5:20
 
-**Picture:** The Money hub (Take-home / Saved / Invested / Owed tiles) → Quick answers → Spending plan with Auto Budget filling categories → Track spending (budget vs actuals) → Bills and renewals → My Savings goals → Shopping list and basket → Loans and debts payoff simulator → Net worth.
+**Picture:** Money hub → Quick answers → Spending plan → Track spending → Bills → Savings goals → Shopping list → calculators → Loans → Net worth.
 
-> The Money tab is where your personal money lives. Take-home, savings, investments, and what you owe — all on one screen.
-> Need a rough picture fast? *Quick answers* gives you one in thirty seconds. Your debt-free date, your net worth, a quick retirement check, or how much cash you need for the week — two or three numbers, and you have your answer.
-> Build your spending plan the way an expert would — Kibeti's *Auto Budget* fills in each category from your pay, and you can change any line.
-> Then track what you *actually* spend against that plan. Log it as you go, or paste your M-Pesa messages.
-> Add your rent, internet, insurance and licences, and Kibeti remembers every due date for you.
+> The Money tab is home for your personal money. Take-home, savings, investments and what you owe, all on one screen.
+> Need the big picture, fast? Quick answers gives you one in about thirty seconds. Your debt-free date, your net worth, a quick retirement check, or how much cash you need this week. Two or three numbers, and you've got your answer.
+> Then build your spending plan the way an expert would. Auto Budget fills in every category from your pay, and you can adjust any line you like.
+> Next, track what you actually spend against that plan. Log it as you go, or just paste your M-Pesa messages.
+> Add your rent, your internet, insurance and licences, and Kibeti remembers every due date for you.
 > Set your savings goals, and watch each one grow.
-> Going shopping? Set an amount, and add items as you go, so you stay within budget at the till.
-> And there are free calculators too — for your pay, M-Pesa charges, Fuliza, and your business — no sign-up needed.
-> And if you have loans — even Fuliza — Kibeti helps you track them, simulate payments, and see your debt-free date. Everything adds up to one number: your net worth.
+> Heading to the shops? Set your limit, add items as you go, and stay within budget right up to the till.
+> There are free calculators too: for your pay, M-Pesa charges, Fuliza and your business. No sign-up needed.
+> And if you've got loans, even Fuliza, Kibeti helps you track them, simulate payments and see your debt-free date. Everything adds up to one number that really matters: your net worth.
 
 ## SCENE 7 · Business: sell, invoice, pay — 5:20–6:55
 
-**Picture:** The Business hub, "Sales this month" → Log a sale (the number counts up) → Sales plan pipeline → Sales quote → invoice PDF preview → Route plan map with visit stops → Revenue targets and break-even → Cash flow three months ahead → Payroll: PAYE, NSSF, SHIF, payslip, P9A.
+**Picture:** Business hub → Log a sale → Sales plan → quote → invoice → Route plan → Revenue and break-even → Cash flow → Mauzo360 → Payroll and payslip.
 
-> Run a business, or a side hustle? The Business tab keeps it separate from your personal money — the way it should be.
-> Log a sale in seconds, and watch *Sales this month* climb.
-> Track your pipeline, your performance and your commission. Price a job, send a professional quote… and turn it into an invoice with one tap.
-> On the road? Plan your customer visits on a map, and track every trip.
-> Set revenue targets, see your actuals, and know your break-even point — so you know exactly when you start making profit.
-> Look three months ahead with your cash flow, so a slow month never catches you by surprise.
-> Selling with a team? Meet Mauzo360. Kibeti keeps your own sales simple, and Mauzo360 runs a whole team: reps, routes, targets and commission.
-> And when you have staff, Kibeti works out PAYE, NSSF and SHIF for each person, prints their payslips, and prepares the P9A forms at the end of the year.
+> Running a business, or a side hustle? The Business tab keeps it separate from your personal money, just the way it should be.
+> Log a sale in seconds, and watch Sales this month go up.
+> Track your pipeline, your performance and your commission. Price a job, send a professional quote, and turn it into an invoice with a single tap.
+> Out on the road? Plan your customer visits on a map, and keep track of every trip.
+> Set your revenue targets, see your actuals, and know your break-even point, so you know exactly when the profit starts.
+> Look three months ahead with your cash flow, so a slow month never catches you off guard.
+> Selling with a team? Meet Mauzo360. Kibeti keeps your own sales simple, while Mauzo360 runs the whole team: reps, routes, targets and commission.
+> And when you've got staff, Kibeti works out PAYE, NSSF and SHIF for every person, prints their payslips, and gets the P9A forms ready at the end of the year.
 
 ## SCENE 8 · Grow your money — 6:55–7:50
 
-**Picture:** Portfolio → Add investment (SACCO, savings, T-bills, property) → Projections chart with an inflation line → Market rates → Business valuation → Money Brief news cards.
+**Picture:** Portfolio → What have you put away? (SACCO, savings, T-bills, property) → Projections → Business valuation → Money lessons → Money Brief.
 
-> When you're ready to grow, Kibeti helps you see everything you own in one place — your SACCO, your savings, T-bills… even property.
-> Projections show where your money is heading in ten years — after inflation — and what happens if you do nothing.
-> Compare market rates, run a risk test, and even find out what your business is worth.
-> Not sure where to start? Money lessons explain things like Kenya's IPOs, Fuliza and saving, in plain language.
-> And every day, the *Money Brief* takes Kenya's financial news and decodes what it means for *your* pocket.
+> When you're ready to grow, Kibeti shows you everything you own in one place. Your SACCO, your savings, T-bills, even property.
+> Projections show where your money is headed over ten years, after inflation, and what happens if you do nothing.
+> Compare market rates, run a risk test, and even find out what your business is worth today.
+> Not sure where to start? Money lessons explain things like Kenya's IPOs, Fuliza and saving, in plain, simple language.
+> And every single day, the Money Brief takes Kenya's financial news and breaks down what it means for your pocket.
 
 ## SCENE 9 · Your coach and community — 7:50–8:55
 
-**Picture:** The Me hub → Chat (type "lunch 350", it gets logged) → 90-day journey, Day 1 lesson → the "My Journey" tiers, Soil → Sprout → Root → Branch → Tree → Row → Farm → Points and badges → Money Circle / chama → Invite and earn.
+**Picture:** Chat ("lunch 350" logged) → 90-day journey → My Journey tiers → Your year → Points and badges → Money Circle → Invite and earn.
 
-> Kibeti isn't just numbers. It's a coach.
-> Ask anything in chat — or just type "lunch, three-fifty", and it's logged.
-> Your ninety-day journey gives you one short lesson a day. Step by step, you grow — from Soil, to Sprout, to Root… all the way to Farm.
-> Your year view shows what's coming — paydays, school terms, and the busy seasons — so you can plan ahead, not catch up.
+> But Kibeti isn't just about numbers. It's a coach.
+> Ask it anything in chat, or just type "lunch, three-fifty", and boom, it's logged.
+> Your ninety-day journey gives you one short lesson a day. Step by step, you grow: from Soil, to Sprout, to Root, all the way up to Farm.
+> Your year view shows you what's coming: paydays, school terms and the busy seasons. So you plan ahead, instead of playing catch-up.
 > Earn points and badges along the way. Bring your chama or your friends into a Money Circle, and grow together.
-> And when you invite someone you know, you earn too — twenty percent for twelve months, then five percent for life.
+> And when you invite someone you know, you earn too. Twenty percent for twelve months, then five percent for life.
 
 ## SCENE 10 · Private, safe, yours — 8:55–9:25
 
-**Picture:** Toggle **Hide amounts** (figures blur) → toggle Dark mode → Save as PDF / Print / Share icons → "Need a hand?" with WhatsApp.
+**Picture:** Hide amounts (figures blur on the Spending plan) → Dark mode → savings plan PDF, print and share → "Need a hand?" with WhatsApp.
 
-> Your money is private. Hide your amounts with a single tap when someone is looking over your shoulder. Switch to dark mode at night.
+> Your money is your business. Hide your amounts with one tap whenever someone's looking over your shoulder, and switch to dark mode for those late nights.
 > Save, print or share any plan as a PDF. And if you ever need a hand, we're right there on WhatsApp.
 
 ## SCENE 11 · Close — 9:25–10:00
 
-**Picture:** A montage of hands moving through the best moments (goal reached, sale logged, budget green) → camera pulls back to the phone resting on a desk → Kibeti logo, tagline "Money, with someone in your corner", "Start free" button, **kibeti.mwalimubiashara.com**.
+**Picture:** A montage of the best moments → the camera pulls back → Kibeti logo, "Money, with someone in your corner", "Start free today", **kibeti.mwalimubiashara.com**.
 
-> Whether you're saving for school fees, growing a business, or finally getting out of debt… you don't have to do it alone.
-> Kibeti is your helping hand — guiding you, every single day, to achieve your goals with ease.
-> Start free today. Karibu Kibeti… money, with someone in your corner.
+> So, whether you're saving for school fees, growing a business, or finally clearing that debt, you don't have to do it alone.
+> Kibeti is your helping hand, guiding you every single day to achieve your goals with ease.
+> Start free today. Karibu Kibeti: money, with someone in your corner.
 
 ---
-*Narration ≈ 1,150 words. At a relaxed ~135 words/min with breaths and pauses, that is about 8:45 of voice, plus ~1:15 of music-only beats (intro, scene transitions, outro) = 10:00.*
+*Narration ≈ 1,250 words. At a relaxed ~140 words a minute with natural pauses, that is about 9:00 of voice, plus the music-only opening and scene breaks = 10:00.*

@@ -7,7 +7,7 @@ const SHOTS = require(path.resolve(shotsFile));
 (async () => {
   const spec = SHOTS[shotName]; if (!spec) throw new Error('no shot ' + shotName);
   fs.rmSync(outDir, { recursive: true, force: true }); fs.mkdirSync(outDir + '/f', { recursive: true });
-  const { ctx, page } = await launch(profile, { dsf: 3 });
+  const DSF = 2.5; const { ctx, page } = await launch(profile, { dsf: DSF });
   const W = 390, H = 800; await page.setViewportSize({ width: W, height: H });
   if (spec.prep) await spec.prep(page);
   else { await page.goto(APP, { waitUntil: 'load' }); await page.waitForTimeout(4500); }
@@ -97,13 +97,13 @@ const SHOTS = require(path.resolve(shotsFile));
     },
   };
   if (spec.setup) await spec.setup(api);          // off-camera steps
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: W * 3, maxHeight: H * 3, everyNthFrame: 1 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: Math.round(W * DSF), maxHeight: Math.round(H * DSF), everyNthFrame: 1 });
   await settle(400); t0 = now(); log.push({ k: 'mark', name: 'start', t: t0 });
   try { await spec.run(api); } catch (e) { await page.screenshot({ path: outDir + '/FAIL.png' }); throw e; }
   log.push({ k: 'mark', name: 'end', t: now() });
   await settle(300); await cdp.send('Page.stopScreencast');
   const base = frames.length ? Math.min(t0, frames[0].t) : t0;
-  const meta = { shot: shotName, w: W, h: H, dsf: 3, frames: frames.map(f => ({ f: f.f, t: +(f.t - base).toFixed(4) })),
+  const meta = { shot: shotName, w: W, h: H, dsf: DSF, frames: frames.map(f => ({ f: f.f, t: +(f.t - base).toFixed(4) })),
     events: log.map(e => ({ ...e, t: +(e.t - base).toFixed(4) })) };
   fs.writeFileSync(`${outDir}/meta.json`, JSON.stringify(meta));
   console.log(shotName, 'frames', frames.length, 'dur', meta.events.at(-1).t.toFixed(2));

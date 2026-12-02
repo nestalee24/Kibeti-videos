@@ -8,7 +8,8 @@ const [editPath, mode, out, ...rest] = process.argv.slice(2);
 (async () => {
   const EDIT = JSON.parse(fs.readFileSync(editPath, 'utf8'));
   const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--disable-web-security'] });
-  const page = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const DSF = +(process.env.DSF || 2);   // 2 => 3840x2160 (4K UHD)
+  const page = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: DSF });
   await page.addInitScript(e => { window.EDIT = e; }, EDIT);
   await page.goto('file://' + path.join(__dirname, 'index.html'), { waitUntil: 'load' });
   await page.evaluate(() => window.compReady);

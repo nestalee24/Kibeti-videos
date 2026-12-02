@@ -128,7 +128,7 @@
     else app2.style.opacity = 0;
     await Promise.all(jobs);
     // status bar colour follows the top of the app
-    try { const src = B && +app2.style.opacity > 0.5 ? app2 : app; sctx.drawImage(src, 0, 0, 1170, 12, 0, 0, 4, 1); const d = sctx.getImageData(1, 0, 1, 1).data;
+    try { const src = B && +app2.style.opacity > 0.5 ? app2 : app; sctx.drawImage(src, 0, 0, src.naturalWidth || 975, 12, 0, 0, 4, 1); const d = sctx.getImageData(1, 0, 1, 1).data;
       $('status').style.background = `rgb(${d[0]},${d[1]},${d[2]})`; const L = 0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2]; $('status').style.color = L < 140 ? '#fff' : '#0b0b0b'; } catch (e) {}
 
     // camera
@@ -168,6 +168,13 @@
     // end card
     const en = ED.end; const ek = en ? clamp((t - en.t0) / 0.9, 0, 1) : 0;
     $('end').style.opacity = ek; $('end').style.transform = `scale(${1.04 - 0.04 * easeOut(ek)})`;
+    // papercut + doodle layer (paper.js)
+    if (window.renderPaper) {
+      const toScreen = (x, y, w, hh) => ({ x: c.x + (13 + x - PH.w / 2) * c.s, y: c.y + (13 + y - PH.h / 2) * c.s, w: w * c.s, h: hh * c.s });
+      const pill = document.querySelector('#callout .pill'); let cb = null;
+      if (co && cok > 0.02) { const r = pill.getBoundingClientRect(); cb = { x: r.left, y: r.top, w: r.width, h: r.height }; }
+      window.renderPaper(t, ED, { camX: c.x, highlight: hl, callout: co, calloutBox: cb, toScreen, phoneBox: { x: c.x - (PH.w / 2) * c.s } });
+    }
     // fades
     let fo = 0; for (const f of ED.fades || []) if (t >= f.t0 && t <= f.t1) fo = lerp(f.from, f.to, ease((t - f.t0) / (f.t1 - f.t0)));
     $('fade').style.opacity = fo;

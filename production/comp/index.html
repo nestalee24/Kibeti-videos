@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Archivo+Black&family=Fraunces:opsz,wght,SOFT@9..144,700..900,100&display=block">
 <style>
   :root { --g: #26813E; --gd: #174A2D; --cream: #F7F3EA; --gold: #E9B949; --ink: #10261A; }
   html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #F4EFE4; font-family: 'DM Sans', sans-serif; }
@@ -52,12 +52,34 @@
   #end .cta { margin-top: 50px; background: #fff; color: var(--gd); font-weight: 800; font-size: 40px; padding: 22px 60px; border-radius: 999px; }
   #end .url { margin-top: 30px; font-size: 32px; letter-spacing: .5px; opacity: .92; }
   #fade { position: absolute; inset: 0; background: #0b1f13; opacity: 0; pointer-events: none; }
+
+  #paperBack, #paperFront { position: absolute; left: 0; top: 0; overflow: visible; }
+  #paperFront { pointer-events: none; }
+  .bokeh, #welcome, .ring { display: none !important; }
+  #vign { background: radial-gradient(ellipse at 55% 45%, rgba(0,0,0,0) 60%, rgba(70,45,10,.16) 100%); }
+  #card { width: 820px; }
+  #card .num { font-family: 'Archivo Black'; font-weight: 400; color: #F3EADA; background: #1F7A3E; display: inline-flex; padding: 8px 18px; letter-spacing: 3px;
+    clip-path: polygon(0 6%, 4% 0, 30% 5%, 60% 0, 96% 4%, 100% 40%, 98% 100%, 60% 94%, 30% 100%, 2% 95%); transform: rotate(-2deg); box-shadow: 4px 7px 10px rgba(58,42,18,.25); }
+  #card .num i { display: none; }
+  #card h1 { font-family: 'Archivo Black'; font-weight: 400; text-transform: uppercase; font-size: 86px; letter-spacing: -1px; line-height: 1.02; color: #1C1B17;
+    background: #F3EADA; padding: 26px 34px 30px; margin-top: 18px; display: inline-block; transform: rotate(-1.2deg);
+    clip-path: polygon(0 3%, 6% 0, 20% 2%, 40% 0, 63% 3%, 82% 0, 100% 2%, 99% 30%, 100% 62%, 98% 100%, 75% 97%, 50% 100%, 24% 97%, 0 100%, 1% 60%);
+    filter: drop-shadow(5px 9px 7px rgba(58,42,18,.28)); position: relative; }
+  #card p { font-family: 'Fraunces'; font-weight: 800; font-variation-settings: 'SOFT' 100; font-size: 36px; color: #3B4A3F; margin-top: 26px; }
+  #callout .pill { font-family: 'Fraunces'; font-variation-settings: 'SOFT' 100; font-weight: 900; font-size: 40px; color: #F3E6D3; background: #C9573C; border-radius: 0;
+    padding: 16px 30px 18px 20px; box-shadow: none; filter: drop-shadow(4px 7px 6px rgba(58,42,18,.3)); transform: rotate(-1.5deg);
+    clip-path: polygon(0 8%, 5% 0, 35% 6%, 70% 0, 100% 5%, 98% 55%, 100% 100%, 65% 94%, 30% 100%, 3% 93%, 1% 50%); }
+  #callout .pill b { background: #F3E6D3; color: #C9573C; }
+  #callout .sub { font-family: 'DM Sans'; font-weight: 600; font-size: 30px; color: #3B3427; background: rgba(243,234,218,.92); padding: 10px 18px; margin-top: 14px; display: inline-block;
+    transform: rotate(.8deg); filter: drop-shadow(3px 5px 4px rgba(58,42,18,.22)); }
+  #callout { max-width: 700px; }
 </style>
 </head>
 <body>
 <div id="stage">
   <div id="bg"></div>
   <div id="bokehs"></div>
+  <svg id="paperBack" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
   <div id="card"><div class="num"><i></i><span id="cardNum"></span></div><h1 id="cardTitle"></h1><p id="cardSub"></p></div>
   <div id="callout"><div class="pill"><b>✓</b><span id="calloutText"></span></div><div class="sub" id="calloutSub"></div></div>
   <div id="welcome"><h1>Welcome to <span>Kibeti!</span></h1></div>
@@ -110,11 +132,13 @@
       </svg>
     </div>
   </div>
+  <svg id="paperFront" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
   <div id="vign"></div>
   <canvas id="grain" width="480" height="270"></canvas>
   <div id="end"><img src="assets/kibeti_logo.jpg"><h1>Kibeti</h1><div class="tag">Money, with someone in your corner.</div><div class="cta">Start free today →</div><div class="url">kibeti.mwalimubiashara.com</div></div>
   <div id="fade"></div>
 </div>
+<script src="paper.js"></script>
 <script src="comp.js"></script>
 </body>
 </html>

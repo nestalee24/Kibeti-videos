@@ -103,7 +103,10 @@ const C = { x: 960, y: 545, s: 1.0, ry: -2, rx: 2, rz: 0 };           // centred
 const focus = (sx, sy, s, fx = 1080, fy = 540, extra = {}) => ({ x: fx - s * (13 + sx - 208), y: fy - s * (57 + sy - 435), s, ry: -4, rx: 1, rz: 0, ...extra });
 const cam = [];
 const key = (t, o, ease) => cam.push({ t, ...o, ...(ease ? { ease } : {}) });
-key(0, { x: 960, y: 640, s: 0.6, ry: 0, rx: 6, rz: 0 });                // dolly in toward the device
+// hook: frame 0 is already moving (papercut-hook: no establishing fade): the phone is rising into frame
+// while the paper props tumble in, then the camera dollies in toward the screen.
+key(0, { x: 960, y: 980, s: 0.7, ry: 8, rx: 10, rz: -3 }, 'linear');
+key(0.9, { x: 960, y: 700, s: 0.78, ry: 3, rx: 6, rz: -1 });
 key(3.2, { x: 960, y: 600, s: 0.92, ry: -3, rx: 3, rz: 0 });
 key(3.7, focus(195, 250, 1.75, 960, 470));                             // features light up, pan across
 key(6.4, focus(195, 560, 1.75, 960, 560));
@@ -208,7 +211,8 @@ const calloutsOk = callouts.filter(c => c.t1 - c.t0 > 1.8);
 callouts.length = 0; callouts.push(...calloutsOk);
 const edit = {
   fps: 30, duration: 600, root: `file://${S}/shots_rec/`, clips, cam, highlights, cards, callouts,
-  welcome: { t0: 0.25, t1: 2.75, y: 70 },
+  welcome: { t0: 0, t1: 2.9, y: 70 }, hook: { out0: 7.5, out1: 8.7 },
+  wipes: [3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => SC(n) - 0.4),
   end: { t0: 589.2 }, fades: [{ t0: 599.2, t1: 600, from: 0, to: 0.0 }],
 };
 fs.writeFileSync(OUT, JSON.stringify(edit));
