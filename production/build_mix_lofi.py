@@ -73,7 +73,7 @@ for i in range(1, N):
 gain = 10 ** (out / 20)
 mix = vo + mu * gain[:, None]
 wavfile.write(f"{S}/premix.wav", SR, mix.astype(np.float32))
-run("ffmpeg", "-v", "error", "-y", "-i", f"{S}/premix.wav", "-af", "alimiter=limit=0.84:attack=5:release=60", "-ar", str(SR), "-c:a", "pcm_s16le", f"{S}/mix.wav")
+run("ffmpeg", "-v", "error", "-y", "-i", f"{S}/premix.wav", "-af", "alimiter=limit=0.74:attack=3:release=60:level=false", "-ar", str(SR), "-c:a", "pcm_s16le", f"{S}/mix.wav")
 
 # report measured levels
 def seg_lufs(arr, a, b, name):

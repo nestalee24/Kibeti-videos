@@ -124,11 +124,11 @@ key(13.6, { ...C, s: 0.96 });
 const scenes = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 for (const n of scenes) { key(SC(n) - 0.2, cam[cam.length - 1] && n === 2 ? { ...C, s: 0.96 } : { ...R, s: 1.06 }); key(SC(n) + 1.2, { ...R }); }
 // targeted push-ins (focus on what the narration talks about)
-const push = (t0, t1, sx, sy, s = 1.45) => { key(t0, { ...R }); key(t0 + 0.9, focus(sx, sy, s)); key(t1 - 0.9, focus(sx, sy + 10, s)); key(t1, { ...R }); };
+const push = (t0, t1, sx, sy, s = 1.45, fx = 1080) => { key(t0, { ...R }); key(t0 + 0.9, focus(sx, sy, s, fx)); key(t1 - 0.9, focus(sx, sy + 10, s, fx)); key(t1, { ...R }); };
 push(P(2) - 0.2, P(3) - 0.3, 195, 300, 1.5);              // Make / Grow / Protect ring
-push(P(3) + 0.5, P(3) + 9.5, 195, 390, 1.55);             // not a loan app, not a betting app, no PIN
+push(P(3) + 0.5, P(3) + 9.5, 195, 390, 1.55, 1290);   // keep clear of the callout             // not a loan app, not a betting app, no PIN
 push(P(7) + 0.4, P(8) + 2.5, 195, 220, 1.4);              // KES 8,757 a month
-push(P(11) + 6.5, P(12) - 0.5, 195, 330, 1.4);            // take-home worked out
+push(P(11) + 6.5, P(12) - 0.5, 195, 330, 1.4, 1290);            // take-home worked out
 push(W(14, 'Kibe') - 0.6, P(15) - 0.6, 195, 420, 1.3);    // coaches
 push(P(36) + 3.5, P(37) - 0.6, 195, 640, 1.35);           // asset chips
 push(P(42) + 0.4, P(43) - 0.4, 195, 700, 1.3);            // chat typing
@@ -224,6 +224,7 @@ const edit = {
 };
 fs.writeFileSync(OUT, JSON.stringify(edit));
 if (missing.size) console.log('MISSING shots:', [...missing].join(' '));
+console.log('PUSHFIX', JSON.stringify([[P(3) + 0.5, P(3) + 9.5], [P(11) + 6.5, P(12) - 0.5]]));
 console.log('clips', clips.length, 'cam keys', cam.length, 'callouts', callouts.length);
 
 // captions (SRT), one per spoken sentence
