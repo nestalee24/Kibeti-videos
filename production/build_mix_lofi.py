@@ -1,8 +1,8 @@
 """Music bed from the client's three lofi / jazz-hop tracks, mixed under the narration.
 
-- Each track is loudness-matched (-16 LUFS), then chained 1 -> 2 -> 3 -> (track 1 again for the outro)
-  with 6 s equal-power crossfades, cut to exactly 600 s.
-- Level: the bed sits at about -25 LUFS while the narrator speaks and rises smoothly to about -19 LUFS
+- Each track is loudness-matched (-16 LUFS), then played one after another with 5 s of quiet between
+  songs (smooth fade-ins and fade-outs), with a short reprise of track 1 to close; exactly 600 s.
+- Level: the bed sits at about -34.5 LUFS while the narrator speaks and rises smoothly to about -28 LUFS
   in the music-only moments (opening, scene breaks, ending), with 0.8 s rises and 0.5 s falls.
 - The voice is mastered on its own to -15 LUFS; the mix is only peak-limited (-1.5 dBTP) so the bed
   keeps the level set here.
@@ -34,12 +34,27 @@ for i, t in enumerate(TRACKS):
         "-ar", str(SR), "-ac", "2", o)
     norm.append(o)
 
-# 2) chain with 6 s equal-power crossfades; reprise track 1 for the outro; cut to 600 s with a 7 s fade
-order = norm + [norm[0]]
-filt = "".join(f"[{i}:a]" for i in range(2)) + "acrossfade=d=6:c1=qsin:c2=qsin[a1];"
-filt += "[a1][2:a]acrossfade=d=6:c1=qsin:c2=qsin[a2];[a2][3:a]acrossfade=d=6:c1=qsin:c2=qsin[a3];"
-filt += f"[a3]atrim=0:{DUR},asetpts=N/SR/TB,afade=t=in:st=0:d=0.6,afade=t=out:st={DUR - 7}:d=7[out]"
-run("ffmpeg", "-v", "error", "-y", *sum((["-i", o] for o in order), []), "-filter_complex", filt, "-map", "[out]", "-ar", str(SR), f"{S}/music/lofi_bed.wav")
+# 2) lay the songs end to end with 5 s of quiet between them; each song fades in (1.5 s) and out (3 s).
+#    Song 1 comes back as a short reprise to close the video, so song 3 is faded out early to make room.
+GAP, FIN, FOUT, REPRISE = 5.0, 1.5, 3.0, 25.0
+def _load(p):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+def _fade(x, fin, fout):
+    n = len(x); a = int(fin * SR); b = int(fout * SR)
+    if a: x[:a] *= (np.sin(np.linspace(0, np.pi / 2, a)) ** 2)[:, None]
+    if b: x[n - b:] *= (np.cos(np.linspace(0, np.pi / 2, b)) ** 2)[:, None]
+    return x
+songs = [_load(o) for o in norm]
+t3 = DUR - REPRISE - GAP - (len(songs[0]) + len(songs[1])) / SR - 2 * GAP     # seconds of song 3 that fit
+songs[2] = songs[2][: int(t3 * SR)]
+songs.append(songs[0][: int(REPRISE * SR)].copy())
+bed = np.zeros((int(DUR * SR), 2), np.float32); pos = 0; starts = []
+for i, x in enumerate(songs):
+    x = _fade(x.copy(), FIN if i else 0.6, 7.0 if i == len(songs) - 1 else FOUT)
+    starts.append(round(pos / SR, 2)); bed[pos: pos + len(x)] = x[: len(bed) - pos]; pos += len(x) + int(GAP * SR)
+print("song starts (s):", starts)
+wavfile.write(f"{S}/music/lofi_bed.wav", SR, bed)
 
 def load(p, ch=2):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", str(ch), "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
@@ -60,7 +75,7 @@ for a, b in spans:
     if merged and a - merged[-1][1] < 1.6: merged[-1][1] = max(merged[-1][1], b)
     else: merged.append([a, b])
 bed_lufs = -16.0
-UNDER, OPEN = -26.0 - bed_lufs, -19.0 - bed_lufs           # gains in dB relative to the -16 LUFS bed (-26 lands at about -25 LUFS measured)
+UNDER, OPEN = -34.3 - bed_lufs, -27.3 - bed_lufs           # gains in dB relative to the -16 LUFS bed (-34.3 lands at about -34.5 LUFS measured)
 env = np.full(N, OPEN, np.float32)
 for a, b in merged: env[int(max(a, 0) * SR): int(min(b, DUR) * SR)] = UNDER
 first = merged[0][0]

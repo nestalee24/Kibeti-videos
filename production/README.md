@@ -10,7 +10,7 @@ from the real app interface, delivered in **4K UHD (3840×2160, 30 fps)**.
 | Voice | Microsoft en-KE Asilia (female) | **Google Gemini TTS, voice "Charon"**, style prompt *"Natural well spoken urban Kenyan man with a rich, urban well spoken Kenyan accent"* |
 | Script | Formal reading | Rewritten to flow as natural speech (same facts, same 52 paragraphs and sync words) |
 | Narration QA | none | **Whisper** (openai-whisper skill) transcribes the voice; a separate **QA agent** checks it against the script |
-| Music | Generated Afro-acoustic bed | The client's **three lofi / jazz-hop tracks**, crossfaded; **≈ −25 LUFS under the voice**, rising to ≈ −19 to −21 LUFS in the gaps |
+| Music | Generated Afro-acoustic bed | The client's **three lofi / jazz-hop tracks**, played back to back with **5 s of quiet between songs** and smooth fades; **≈ −34.5 LUFS under the voice**, rising to ≈ −28 LUFS in the gaps |
 | App capture | 390×800 (the capture silently ignored device scale) | **975×2000** (2.5× density, at a smooth 30 fps) |
 | Look | Bokeh background, rings, pill captions | **papercut** + **anidoodle** layer: kraft-paper backdrop, mid-action paper hook on frame 0, taped banners, torn caption tags, marker doodles that draw on, paper-tear scene wipes |
 | Output | 1920×1080 | **3840×2160** (plus a smaller web copy) |
@@ -22,7 +22,7 @@ from the real app interface, delivered in **4K UHD (3840×2160, 30 fps)**.
 | Script | `../script/kibeti-10min-script.md` | Narration lines start with `> `; scene 1 voice line is the client's own. |
 | Narration | `build_vo_gemini.py` | Gemini TTS, voice Charon + style prompt. Scenes are grouped into 4 long takes (the free tier allows 10 requests per model per day), each read in one continuous take, then split into paragraphs at the pauses found by Whisper. Music-only holds are solved so the track is exactly 600 s. Light mastering only. |
 | Word timing + QA data | `align_words.py` | Whisper (`small.en`, word timestamps) → word times for the edit and `whisper_qa.json` (script vs heard, per paragraph). |
-| Music + mix | `build_mix_lofi.py` | Loudness-matches `music/lofi_1-3.mp3` to −16 LUFS, chains 1→2→3→1 with 6 s equal-power crossfades, rides the bed (−26 dB target under speech ≈ −25 LUFS measured; −19 in gaps; +7 dB lift under the hook), fast 0.5 s fall / slow 0.8 s rise, voice at −15 LUFS, peak-limited. |
+| Music + mix | `build_mix_lofi.py` | Loudness-matches `music/lofi_1-3.mp3` to −16 LUFS, plays 1→2→3 with 5 s of quiet between songs (1.5 s fade-in, 3 s fade-out) and a 25 s reprise of song 1 to close, rides the bed (−34.5 LUFS measured under speech; about 7 dB higher in gaps; +7 dB lift under the hook), fast 0.5 s fall / slow 0.8 s rise, voice at −15 LUFS, peak-limited. |
 | Screen capture | `rec/recorder.js`, `rec/shots.js`, `rec/common.js` | Drives the real app in Chromium with `--force-device-scale-factor` so CDP screencast frames are full resolution; logs every tap, swipe, drag and UI rectangle. Profile snapshots chain the sample data scene by scene. |
 | Composition | `comp/index.html`, `comp/comp.js`, `comp/paper.js`, `comp/edit.js` | Phone mock-up, camera moves, illustrated hand following recorded taps, papercut/doodle layer (`paper.js`), and the edit that syncs each shot to paragraph starts and spoken words. |
 | Render | `comp/render.js`, `comp/render_all.sh` | Native 3840×2160 viewport with the 1920×1080 stage CSS-scaled ×2 (crisp vector/text, fast capture), parallel segments, joined and muxed with the mix. |
@@ -56,5 +56,5 @@ Plan (premium) switched on, via the app's own `activatePremium()`, off camera.
 
 - `Kibeti_Walkthrough_4K.mp4`: 3840×2160, 30 fps, 10:00, H.264 (delivered directly, too large for the repo).
 - `video/Kibeti_Walkthrough_1080p_web.mp4`: 1920×1080 web copy (two-pass, about 1.1 Mb/s), plus `video/Kibeti_Walkthrough_captions.srt`.
-- Audio: −15.8 LUFS integrated, peak −2.1 dBFS. Narration QA'd with Whisper and a separate QA agent; one splice fixed a
+- Audio: −15.5 LUFS integrated, peak about −2.3 dBFS; music −34.5 LUFS under the voice. Narration QA'd with Whisper and a separate QA agent; one splice fixed a
   pause inside "fifteen thousand" (scene 3).
