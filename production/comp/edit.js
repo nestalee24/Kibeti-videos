@@ -95,7 +95,7 @@ place('s9_year', P(44), P(45) + XF, [['start', P(44) - 0.3]]);
 place('s9_points', P(45), P(46) + XF, [['start', P(45) - 0.3], ['circle', W(45, 'chama') + 1.0]]);
 place('s9_invite', P(46), SC(10) + XF, [['start', P(46) - 0.3]]);
 // ---------------- Scene 10 ----------------
-place('s10_privacy', SC(10), P(48) + XF, [['start', SC(10) + 0.8], ['toggled', W(47, 'Hide') + 0.5], ['plan', W(47, 'Hide') + 1.6], ['back', W(47, 'Hide') + 3.8], ['dark', W(47, 'dark') + 0.2]]);
+place('s10_privacy', SC(10), P(48) + XF, [['start', SC(10) + 0.8], ['toggled', W(47, 'Hide') + 0.5], ['plan', W(47, 'Hide') + 1.6], ['back', W(47, 'Hide') + 2.7], ['dark', W(47, 'dark') + 1.5]]);
 place('s10_share', P(48), SC(11) + XF, [['start', P(48) - 0.3], ['help', W(48, 'hand') - 0.8]]);
 // ---------------- Scene 11: montage + pull back + end card ----------------
 const m0 = SC(11);

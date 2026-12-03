@@ -129,15 +129,26 @@ for gi, grp in enumerate(GROUPS):
     for k in range(1, len(idx)):
         a_, b_ = last_heard.get(k - 1), first_heard.get(k)
         if a_ is None or b_ is None: raise SystemExit(f"group {sc}: could not place paragraph {k}: {paras[idx[k]]['text'][:50]}")
-        # cut in the quietest 20 ms inside the gap between the two paragraphs
+        # cut in the middle of the LONGEST pause between the two paragraphs (a sentence break), never in a short
+        # gap between two words: Whisper writes numbers as digits ("15,000"), so the last matched script word can
+        # sit before the true end of the paragraph.
         lo, hi = int(a_ * SR), max(int(a_ * SR) + 1, int(b_ * SR))
-        seg = np.abs(x[lo:hi]); win = int(0.02 * SR)
-        if len(seg) > win: e = np.convolve(seg, np.ones(win), "valid"); cut = lo + int(np.argmin(e)) + win // 2
-        else: cut = (lo + hi) // 2
+        hop = int(0.01 * SR); env_ = np.array([np.abs(x[j:j + hop]).max() for j in range(lo, hi, hop)]) if hi - lo > hop else np.zeros(1)
+        quiet = env_ < 0.012; best, cur, best_end = 0, 0, None
+        for j, q in enumerate(quiet):
+            cur = cur + 1 if q else 0
+            if cur > best: best, best_end = cur, j
+        cut = lo + int((best_end - best / 2) * hop) if best_end is not None else (lo + hi) // 2
         cuts.append(cut / SR)
     cuts.append(len(x) / SR)
     for k, i in enumerate(idx):
         takes[i] = trim(x[int(cuts[k] * SR): int(cuts[k + 1] * SR)])
+        # gently slow any paragraph read faster than ~195 words a minute (time-stretch, pitch kept)
+        wpm = len(paras[i]["text"].split()) / (len(takes[i]) / SR) * 60
+        if wpm > 195:
+            tmp = f"{OUT}/takes/_slow_{i}.wav"; wavfile.write(tmp, SR, takes[i])
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", tmp, "-af", f"atempo={185 / wpm:.4f}", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+            takes[i] = np.frombuffer(raw, np.float32).copy(); print(f"  para {i}: {wpm:.0f} wpm -> 185 wpm")
     print(f"group {grp}: {len(idx)} paragraphs, " + ", ".join(f"{len(takes[i]) / SR:.1f}s" for i in idx))
 for i, p in enumerate(paras): print(f"{i:02d} {len(takes[i]) / SR:5.1f}s  {p['text'][:60]}")
 
@@ -170,6 +181,6 @@ wavfile.write(f"{OUT}/vo_raw.wav", SR, y)
 json.dump({"duration": TARGET, "voice": VOICE, "model": model, "style": STYLE, "events": timeline}, open(f"{OUT}/vo_timeline.json", "w"), indent=1)
 # Mastering: rumble cut, gentle presence, light de-ess and compression. No added reverb (the voice is already natural).
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{OUT}/vo_raw.wav", "-af",
-                "highpass=f=70,equalizer=f=3000:t=q:w=1.2:g=1.0,deesser=i=0.3,acompressor=threshold=-20dB:ratio=2.2:attack=10:release=150:makeup=2,alimiter=limit=0.89",
+                "highpass=f=70,equalizer=f=3000:t=q:w=1.2:g=1.0,deesser=i=0.3,acompressor=threshold=-20dB:ratio=2.2:attack=10:release=150:makeup=2,alimiter=limit=0.85:level=false",
                 "-ar", "48000", f"{OUT}/vo.wav"], check=True)
 print("done", len(y) / SR)
