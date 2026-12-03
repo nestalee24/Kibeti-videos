@@ -172,7 +172,7 @@
     if (window.renderPaper) {
       const toScreen = (x, y, w, hh) => ({ x: c.x + (13 + x - PH.w / 2) * c.s, y: c.y + (13 + y - PH.h / 2) * c.s, w: w * c.s, h: hh * c.s });
       const pill = document.querySelector('#callout .pill'); let cb = null;
-      if (co && cok > 0.02) { const r = pill.getBoundingClientRect(); cb = { x: r.left, y: r.top, w: r.width, h: r.height }; }
+      if (co && cok > 0.02) { const r = pill.getBoundingClientRect(), SS = window.STAGE_SCALE || 1; cb = { x: r.left / SS, y: r.top / SS, w: r.width / SS, h: r.height / SS }; }
       window.renderPaper(t, ED, { camX: c.x, highlight: hl, callout: co, calloutBox: cb, toScreen, phoneBox: { x: c.x - (PH.w / 2) * c.s } });
     }
     // fades

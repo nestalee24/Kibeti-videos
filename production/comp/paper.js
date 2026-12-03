@@ -80,12 +80,18 @@
     defs(back); defs(front);
     // background: kraft paper with a soft vignette + muted cut-paper shapes drifting in parallax
     el('rect', { x: 0, y: 0, width: 1920, height: 1080, fill: '#EADFC9' }, back);
-    el('rect', { x: 0, y: 0, width: 1920, height: 1080, fill: '#EADFC9', filter: 'url(#grainF)' }, back);
+    // paper grain: generated once into an image (a live SVG noise filter would be re-rasterised every frame)
+    const cv = document.createElement('canvas'); cv.width = 960; cv.height = 540; const cx = cv.getContext('2d'); const im = cx.createImageData(960, 540);
+    for (let i = 0; i < im.data.length; i += 4) { const v = 120 + rnd() * 110; im.data[i] = v; im.data[i + 1] = v * .96; im.data[i + 2] = v * .88; im.data[i + 3] = 22; }
+    cx.putImageData(im, 0, 0);
+    el('image', { href: cv.toDataURL('image/png'), x: 0, y: 0, width: 1920, height: 1080, preserveAspectRatio: 'none', style: 'image-rendering:auto' }, back);
     const pal = ['#C9B48C', '#A9B99A', '#D9A779', '#C7C9A5', '#B8A27C', '#D6BE93'];
     for (let i = 0; i < 11; i++) {
       const w = 160 + rnd() * 260, h = w * (0.5 + rnd() * 0.6);
-      const g = el('g', { filter: 'url(#pshadowS)', opacity: .55 }, back);
-      el('path', { d: i % 3 === 0 ? `M0,${h / 2} a${w / 2},${h / 2} 0 1,0 ${w},0 a${w / 2},${h / 2} 0 1,0 -${w},0 Z` : cutRect(w, h, 26, 5), fill: pal[i % pal.length] }, g);
+      const g = el('g', { opacity: .55 }, back);
+      const dd = i % 3 === 0 ? `M0,${h / 2} a${w / 2},${h / 2} 0 1,0 ${w},0 a${w / 2},${h / 2} 0 1,0 -${w},0 Z` : cutRect(w, h, 26, 5);
+      el('path', { d: dd, fill: '#5a4320', opacity: .22, transform: 'translate(5,8)' }, g);     // crisp offset shadow (cheap to redraw)
+      el('path', { d: dd, fill: pal[i % pal.length] }, g);
       bgShapes.push({ g, x: rnd() * 1920 - 100, y: rnd() * 1080 - 80, rot: rnd() * 40 - 20, sp: .2 + rnd() * .5, ph: rnd() * 6.3, depth: .3 + rnd() * .7 });
     }
     // hook props, each already in flight on frame 0
@@ -104,7 +110,7 @@
     doodle = el('g', { fill: 'none', stroke: '#E0533A', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: 'url(#marker)' }, front);
     wipe = el('g', { filter: 'url(#pshadow)' }, front);
     wipeEdge = el('path', { d: tornEdge(2400, 1300, 60, 26), fill: '#E3D5B8' }, wipe);
-    el('path', { d: tornEdge(2400, 1300, 60, 26), fill: '#EADFC9', filter: 'url(#grainF)', transform: 'translate(0,0)' }, wipe);
+    el('path', { d: tornEdge(2400, 1300, 60, 26), fill: '#EADFC9', transform: 'translate(0,14)' }, wipe);
   }
 
   // hand-drawn ellipse around a rect (wobbly, two passes like a real marker)

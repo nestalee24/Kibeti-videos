@@ -24,9 +24,12 @@ MODEL = os.environ.get("TTS_MODEL", "")          # chosen automatically when emp
 API = "https://generativelanguage.googleapis.com/v1beta"
 random.seed(7)
 
+# Key: a network secret (preferred, injected by the proxy) or, for a one-off run, a file named in GEMINI_KEY_FILE
+# that lives outside the repository. The key is never written into the project.
+KEY = open(os.environ["GEMINI_KEY_FILE"]).read().strip() if os.environ.get("GEMINI_KEY_FILE") else "injected-by-proxy"
 def http(method, url, body=None):
     req = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body else None,
-                                 headers={"Content-Type": "application/json", "x-goog-api-key": "injected-by-proxy"})
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
     with urllib.request.urlopen(req, timeout=300) as r:
         return json.loads(r.read())
 
@@ -68,8 +71,11 @@ def tts(model, text, path):
             pcm = np.frombuffer(base64.b64decode(part["data"]), np.int16).astype(np.float32) / 32768
             wavfile.write(path, rate, pcm); return
         except urllib.error.HTTPError as e:
-            msg = e.read()[:300]; print("HTTP", e.code, msg)
+            msg = e.read()[:2000]; print("HTTP", e.code, msg[:200])
             if e.code in (400, 401, 403): raise
+            if e.code == 429:
+                if b"PerDay" in msg or b"per day" in msg.lower(): raise SystemExit("daily TTS quota used up for " + model)
+                time.sleep(35); continue
         except Exception as e:
             print("retry", e)
         time.sleep(4 + attempt * 6)
@@ -84,11 +90,56 @@ def trim(x, thr=0.006):
     return x[max(idx[0] - int(0.04 * SR), 0): min(idx[-1] + int(0.12 * SR), len(x))]
 
 model = pick_model(); print("model:", model)
-takes = []
-for i, p in enumerate(paras):
-    h = hashlib.sha1(f"{model}|{VOICE}|{STYLE}|{DIRECTION}|{say(p['text'])}".encode()).hexdigest()[:12]
-    path = f"{OUT}/takes/{i:03d}_{h}.wav"; tts(model, say(p["text"]), path)
-    takes.append(trim(load(path))); print(f"{i:02d} {len(takes[-1]) / SR:5.1f}s  {p['text'][:60]}")
+# One request per SCENE (free-tier quotas allow only a few requests a minute), read as one continuous take,
+# then split back into paragraphs at the pauses Whisper finds between them.
+import difflib, whisper
+wmodel = whisper.load_model(os.environ.get("WHISPER_MODEL", "small.en"))
+norm = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
+takes = [None] * len(paras)
+# free tier: 10 requests per model per day, so scenes are grouped into a few long takes
+GROUPS = json.loads(os.environ.get("TTS_GROUPS", "[[1,2,3],[4,5],[6,7],[8,9,10,11]]"))
+last_call = 0.0
+for gi, grp in enumerate(GROUPS):
+    sc = gi + 1
+    idx = [i for i, p in enumerate(paras) if p["scene"] in grp]
+    text = "\n\n".join(say(paras[i]["text"]) for i in idx)
+    h = hashlib.sha1(f"{model}|{VOICE}|{STYLE}|{DIRECTION}|{text}".encode()).hexdigest()[:12]
+    path = f"{OUT}/takes/group{sc:02d}_{h}.wav"
+    if not os.path.exists(path):
+        wait = 22 - (time.time() - last_call)
+        if wait > 0: time.sleep(wait)
+        tts(model, text, path); last_call = time.time()
+    x = load(path)
+    if len(idx) == 1:
+        takes[idx[0]] = trim(x); print(f"scene {sc}: 1 paragraph, {len(takes[idx[0]]) / SR:.1f}s"); continue
+    # word timestamps for the scene take, aligned to the script words
+    r = wmodel.transcribe(path, language="en", word_timestamps=True, condition_on_previous_text=False)
+    heard = [(norm(w["word"]), w["start"], w["end"]) for s_ in r["segments"] for w in s_.get("words", []) if norm(w["word"])]
+    script_words, owner = [], []
+    for k, i in enumerate(idx):
+        for w in paras[i]["text"].split():
+            if norm(w): script_words.append(norm(w)); owner.append(k)
+    sm = difflib.SequenceMatcher(a=script_words, b=[h_[0] for h_ in heard], autojunk=False)
+    first_heard = {}; last_heard = {}
+    for blk in sm.get_matching_blocks():
+        for j in range(blk.size):
+            k = owner[blk.a + j]; t0, t1 = heard[blk.b + j][1], heard[blk.b + j][2]
+            first_heard.setdefault(k, t0); last_heard[k] = max(last_heard.get(k, 0), t1)
+    cuts = [0.0]
+    for k in range(1, len(idx)):
+        a_, b_ = last_heard.get(k - 1), first_heard.get(k)
+        if a_ is None or b_ is None: raise SystemExit(f"group {sc}: could not place paragraph {k}: {paras[idx[k]]['text'][:50]}")
+        # cut in the quietest 20 ms inside the gap between the two paragraphs
+        lo, hi = int(a_ * SR), max(int(a_ * SR) + 1, int(b_ * SR))
+        seg = np.abs(x[lo:hi]); win = int(0.02 * SR)
+        if len(seg) > win: e = np.convolve(seg, np.ones(win), "valid"); cut = lo + int(np.argmin(e)) + win // 2
+        else: cut = (lo + hi) // 2
+        cuts.append(cut / SR)
+    cuts.append(len(x) / SR)
+    for k, i in enumerate(idx):
+        takes[i] = trim(x[int(cuts[k] * SR): int(cuts[k + 1] * SR)])
+    print(f"group {grp}: {len(idx)} paragraphs, " + ", ".join(f"{len(takes[i]) / SR:.1f}s" for i in idx))
+for i, p in enumerate(paras): print(f"{i:02d} {len(takes[i]) / SR:5.1f}s  {p['text'][:60]}")
 
 # Assembly: music-only opening, scene lead-ins, natural gaps, holds solved to hit TARGET.
 TARGET = float(os.environ.get("TARGET", 600.0))

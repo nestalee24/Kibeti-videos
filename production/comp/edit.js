@@ -12,7 +12,14 @@ const W = (i, word, nth = 0) => {      // time a word is spoken inside paragraph
   const norm = w => w.w.replace(/[^\w’'-]/g, '').toLowerCase(); const q = word.toLowerCase();
   let hits = ws.filter(w => norm(w) === q || norm(w).replace(/-/g, '') === q);
   if (!hits.length) hits = ws.filter(w => norm(w).startsWith(q));
-  if (!hits[nth]) throw new Error(`word "${word}" not in para ${i}`); return hits[nth].t;
+  if (hits[nth]) return hits[nth].t;
+  // Whisper may spell a Kenyan name differently: place the word by its share of the paragraph's script text
+  const ln = lines.filter(l => l.para === i); const txt = ln.map(l => l.text).join(' ').split(/\s+/);
+  const k = txt.findIndex(w => w.toLowerCase().replace(/[^a-z0-9]/g, '').startsWith(q.replace(/[^a-z0-9]/g, '')));
+  if (k < 0) throw new Error(`word "${word}" not in para ${i}`);
+  const t0 = ws.length ? ws[0].t : ln[0].start, t1 = ws.length ? ws[ws.length - 1].t : ln[ln.length - 1].end;
+  console.log(`(word "${word}" placed by position in para ${i})`);
+  return t0 + (t1 - t0) * k / Math.max(txt.length - 1, 1);
 };
 const SC = n => sceneT[n];
 const meta = {}; const M = shot => (meta[shot] ||= JSON.parse(fs.readFileSync(`${S}/shots_rec/${shot}/meta.json`, 'utf8')));
@@ -74,7 +81,7 @@ place('s7_route', P(31), P(32) + XF, [['start', P(31) - 0.3]]);
 place('s7_revenue', P(32), P(33) + XF, [['start', P(32) - 0.3]]);
 place('s7_cash', P(33), P(34) + XF, [['start', P(33) - 0.3]]);
 place('s7_team', P(34), P(35) + XF, [['start', P(34) - 0.3]]);
-place('s7_payroll', P(35), SC(8) + XF, [['start', P(35) - 0.3], ['payslip', W(35, 'payslips') - 0.6]], { rate: 1.15 });
+place('s7_payroll', P(35), SC(8) + XF, [['start', P(35) - 0.3], ['payslip', W(35, 'payslips') + 0.3]], { rate: 1.15 });
 // ---------------- Scene 8 ----------------
 place('s8_portfolio', SC(8), P(37) + XF, [['start', SC(8) + 1.0]]);
 place('s8_proj', P(37), P(38) + XF, [['start', P(37) - 0.3]]);
@@ -85,7 +92,7 @@ place('s8_brief', P(40), SC(9) + XF, [['start', P(40) - 0.3]]);
 place('s9_chat', SC(9), P(43) + XF, [['start', SC(9) + 1.0], ['type', W(42, 'type') - 0.4]]);
 place('s9_journey', P(43), P(44) + XF, [['start', P(43) - 0.3], ['tiers', W(43, 'Soil') - 1.6]]);
 place('s9_year', P(44), P(45) + XF, [['start', P(44) - 0.3]]);
-place('s9_points', P(45), P(46) + XF, [['start', P(45) - 0.3], ['circle', W(45, 'chama') - 1.2]]);
+place('s9_points', P(45), P(46) + XF, [['start', P(45) - 0.3], ['circle', W(45, 'chama') + 1.0]]);
 place('s9_invite', P(46), SC(10) + XF, [['start', P(46) - 0.3]]);
 // ---------------- Scene 10 ----------------
 place('s10_privacy', SC(10), P(48) + XF, [['start', SC(10) + 0.8], ['toggled', W(47, 'Hide') + 0.5], ['plan', W(47, 'Hide') + 1.6], ['back', W(47, 'Hide') + 3.8], ['dark', W(47, 'dark') + 0.2]]);

@@ -1,22 +1,53 @@
-# Kibeti walkthrough video — production pipeline
+# Kibeti walkthrough video: production pipeline (v2)
 
-A 10:00 explainer of the Kibeti app (`src/kibeti.html`), narrated in Kenyan English and
-built entirely from the real app interface.
+A 10:00 explainer of the Kibeti app (`src/kibeti.html`), narrated by a Kenyan male voice and built
+from the real app interface, delivered in **4K UHD (3840×2160, 30 fps)**.
 
-| Step | Tool | What it does |
+## What changed in v2
+
+| Area | v1 | v2 |
 |---|---|---|
-| Script | `script/kibeti-10min-script.md` | Approved script; narration lines start with `> ` |
-| Narration | `build_vo.py` | Microsoft neural voice **en-KE-AsiliaNeural**, one call per sentence, varied rate/pitch, synthetic soft breaths, natural pauses, demo holds solved so the track is exactly 600 s. Writes word-level timings (`vo_timeline.json`). |
-| Music | `build_music.py` | Original Afro-acoustic bed (96 BPM, D major, 240 bars = 600 s): marimba, nylon guitar, bass, shaker, congas, kalimba, pad — rendered with FluidSynth + FluidR3 GM. |
-| Mix | `build_mix.py` | Timeline-driven ducking (−16 dB under speech), fades, two-pass linear loudness normalisation to −14 LUFS / −1.5 dBTP. |
-| Screen capture | `rec/recorder.js`, `rec/shots.js` | Drives the real app in Chromium (390×800 @3×, Nairobi time zone) and records CDP screencast frames plus a log of every tap, swipe and drag. Shots chain browser-profile snapshots so sample data builds up scene by scene. |
-| Composition | `comp/index.html`, `comp/comp.js`, `comp/edit.js` | Phone mock-up with live status bar, 3-D camera moves, illustrated hand that follows the recorded taps, highlight rings, title cards and callouts. `edit.js` syncs each shot to the narration (paragraph starts and individual spoken words). |
-| Render | `comp/render.js`, `comp/render_all.sh` | Frame-exact rendering (30 fps, 1920×1080) in parallel segments, joined and muxed with the mix. |
+| Voice | Microsoft en-KE Asilia (female) | **Google Gemini TTS, voice "Charon"**, style prompt *"Natural well spoken urban Kenyan man with a rich, urban well spoken Kenyan accent"* |
+| Script | Formal reading | Rewritten to flow as natural speech (same facts, same 52 paragraphs and sync words) |
+| Narration QA | none | **Whisper** (openai-whisper skill) transcribes the voice; a separate **QA agent** checks it against the script |
+| Music | Generated Afro-acoustic bed | The client's **three lofi / jazz-hop tracks**, crossfaded; **≈ −25 LUFS under the voice**, rising to ≈ −19 to −21 LUFS in the gaps |
+| App capture | 390×800 (the capture silently ignored device scale) | **975×2000** (2.5× density, at a smooth 30 fps) |
+| Look | Bokeh background, rings, pill captions | **papercut** + **anidoodle** layer: kraft-paper backdrop, mid-action paper hook on frame 0, taped banners, torn caption tags, marker doodles that draw on, paper-tear scene wipes |
+| Output | 1920×1080 | **3840×2160** (plus a smaller web copy) |
 
-Sample user: **Wanjiru Kamau** — salaried (KES 80,000 gross), side hustle *Wanjiru's Bakes & Catering*
-(~KES 15,000/month). All figures shown on screen are produced by the app itself from these inputs.
+## Pipeline
 
-Notes
-- The video is filmed with the Growth Plan (premium) switched on, so premium-only screens
-  (multiple goals, projections) appear. The app's own `activatePremium()` was used off-camera.
-- The app's developer-only "Testing" links are hidden during recording.
+| Step | File | What it does |
+|---|---|---|
+| Script | `../script/kibeti-10min-script.md` | Narration lines start with `> `; scene 1 voice line is the client's own. |
+| Narration | `build_vo_gemini.py` | Gemini TTS, voice Charon + style prompt. Scenes are grouped into 4 long takes (the free tier allows 10 requests per model per day), each read in one continuous take, then split into paragraphs at the pauses found by Whisper. Music-only holds are solved so the track is exactly 600 s. Light mastering only. |
+| Word timing + QA data | `align_words.py` | Whisper (`small.en`, word timestamps) → word times for the edit and `whisper_qa.json` (script vs heard, per paragraph). |
+| Music + mix | `build_mix_lofi.py` | Loudness-matches `music/lofi_1-3.mp3` to −16 LUFS, chains 1→2→3→1 with 6 s equal-power crossfades, rides the bed (−26 dB target under speech ≈ −25 LUFS measured; −19 in gaps; +7 dB lift under the hook), fast 0.5 s fall / slow 0.8 s rise, voice at −15 LUFS, peak-limited. |
+| Screen capture | `rec/recorder.js`, `rec/shots.js`, `rec/common.js` | Drives the real app in Chromium with `--force-device-scale-factor` so CDP screencast frames are full resolution; logs every tap, swipe, drag and UI rectangle. Profile snapshots chain the sample data scene by scene. |
+| Composition | `comp/index.html`, `comp/comp.js`, `comp/paper.js`, `comp/edit.js` | Phone mock-up, camera moves, illustrated hand following recorded taps, papercut/doodle layer (`paper.js`), and the edit that syncs each shot to paragraph starts and spoken words. |
+| Render | `comp/render.js`, `comp/render_all.sh` | Native 3840×2160 viewport with the 1920×1080 stage CSS-scaled ×2 (crisp vector/text, fast capture), parallel segments, joined and muxed with the mix. |
+
+## Skills used
+
+- **papercut-explainer** (0xs4n4tg): hook rules (frame 0 mid-action, title on frame 0, motion carried out of the hook) and the paper style DNA (paper grain, cut edges, drop shadows, taped heavy-caps banners, torn serif caption tags, paper boil on twos).
+- **anidoodle** (alexgreensh): marker doodles drawn on stroke by stroke, "no dead air" (something moves every second), one-world camera feel.
+- **openai-whisper**: transcription for timing and QA.
+- *mg-styles-15 was skipped at the client's request (not found on GitHub).*
+
+## Re-running
+
+```bash
+# narration (needs a Gemini key: a network secret for generativelanguage.googleapis.com, header x-goog-api-key,
+# or GEMINI_KEY_FILE pointing at a file outside the repo)
+TTS_MODEL=gemini-3.1-flash-tts-preview python3 build_vo_gemini.py <work>/vo
+python3 align_words.py <work>/vo small.en
+python3 build_mix_lofi.py <work>
+# shots (each restores its profile snapshot), then the edit and the 4K render
+rec/rec_all.sh s1_splash s1_tour ...
+node comp/edit.js <work> <work>/edit.json <work>/captions.srt
+comp/render_all.sh <work>/edit.json <work>/mix.wav <work>/render/kibeti_4k.mp4 0 600 3
+```
+
+Sample user: **Wanjiru Kamau**, salaried (KES 80,000 gross) with a side hustle, *Wanjiru's Bakes & Catering*.
+Every figure on screen is calculated by the app itself from these inputs. The video is filmed with the Growth
+Plan (premium) switched on, via the app's own `activatePremium()`, off camera.

@@ -60,11 +60,13 @@ for a, b in spans:
     if merged and a - merged[-1][1] < 1.6: merged[-1][1] = max(merged[-1][1], b)
     else: merged.append([a, b])
 bed_lufs = -16.0
-UNDER, OPEN = -25.0 - bed_lufs, -19.0 - bed_lufs           # gains in dB relative to the -16 LUFS bed
+UNDER, OPEN = -26.0 - bed_lufs, -19.0 - bed_lufs           # gains in dB relative to the -16 LUFS bed (-26 lands at about -25 LUFS measured)
 env = np.full(N, OPEN, np.float32)
 for a, b in merged: env[int(max(a, 0) * SR): int(min(b, DUR) * SR)] = UNDER
+first = merged[0][0]
+env[: int(first * SR)] += 7.0    # track 1 opens quietly; lift it under the papercut hook so the opening has energy
 # asymmetric smoothing: falls quickly (0.5 s) before speech, rises slowly (0.8 s) after it
-out = env.copy(); up, down = 1 / (0.8 * SR), 1 / (0.5 * SR); step_db = OPEN - UNDER
+out = env.copy(); up, down = 1 / (0.8 * SR), 1 / (0.5 * SR); step_db = OPEN + 7.0 - UNDER
 for i in range(1, N):
     d = env[i] - out[i - 1]
     out[i] = out[i - 1] + np.clip(d, -step_db * down, step_db * up)
