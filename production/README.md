@@ -51,3 +51,10 @@ comp/render_all.sh <work>/edit.json <work>/mix.wav <work>/render/kibeti_4k.mp4 0
 Sample user: **Wanjiru Kamau**, salaried (KES 80,000 gross) with a side hustle, *Wanjiru's Bakes & Catering*.
 Every figure on screen is calculated by the app itself from these inputs. The video is filmed with the Growth
 Plan (premium) switched on, via the app's own `activatePremium()`, off camera.
+
+## Final delivery (v2)
+
+- `Kibeti_Walkthrough_4K.mp4`: 3840×2160, 30 fps, 10:00, H.264 (delivered directly, too large for the repo).
+- `video/Kibeti_Walkthrough_1080p_web.mp4`: 1920×1080 web copy (two-pass, about 1.1 Mb/s), plus `video/Kibeti_Walkthrough_captions.srt`.
+- Audio: −15.8 LUFS integrated, peak −2.1 dBFS. Narration QA'd with Whisper and a separate QA agent; one splice fixed a
+  pause inside "fifteen thousand" (scene 3).
