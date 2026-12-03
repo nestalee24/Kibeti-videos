@@ -134,11 +134,16 @@ for gi, grp in enumerate(GROUPS):
         # sit before the true end of the paragraph.
         lo, hi = int(a_ * SR), max(int(a_ * SR) + 1, int(b_ * SR))
         hop = int(0.01 * SR); env_ = np.array([np.abs(x[j:j + hop]).max() for j in range(lo, hi, hop)]) if hi - lo > hop else np.zeros(1)
-        quiet = env_ < 0.012; best, cur, best_end = 0, 0, None
+        # take the LAST pause of at least 0.2 s before the next paragraph's first word: inside a number such as
+        # "fifteen | thousand" the TTS may pause longer than at the paragraph break, so "longest" is not safe.
+        quiet = env_ < 0.012; runs, cur = [], 0
         for j, q in enumerate(quiet):
-            cur = cur + 1 if q else 0
-            if cur > best: best, best_end = cur, j
-        cut = lo + int((best_end - best / 2) * hop) if best_end is not None else (lo + hi) // 2
+            if q: cur += 1
+            else:
+                if cur: runs.append((j - cur, j)); cur = 0
+        if cur: runs.append((len(quiet) - cur, len(quiet)))
+        good = [r for r in runs if r[1] - r[0] >= 20] or runs
+        cut = lo + int(((good[-1][0] + good[-1][1]) / 2) * hop) if good else (lo + hi) // 2
         cuts.append(cut / SR)
     cuts.append(len(x) / SR)
     for k, i in enumerate(idx):
