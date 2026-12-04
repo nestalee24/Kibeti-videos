@@ -1,4 +1,5 @@
-"""Narration with Google Gemini TTS, voice "Charon", steered by a natural-language style prompt.
+"""Two-presenter narration with Google Gemini multi-speaker TTS: "Charon" (M) and "Sulafat" (F), each steered
+by a natural-language style prompt, reading like co-anchors on a news desk (calm, teacher-like, handing over cleanly).
 
 One request per script paragraph (keeps the intonation flowing across sentences), cached by hash.
 Takes are trimmed, joined with natural pauses and music-only holds solved so the track is exactly
@@ -15,11 +16,16 @@ from scipy.io import wavfile
 
 OUT = sys.argv[1]; os.makedirs(f"{OUT}/takes", exist_ok=True)
 SR = 48000
-VOICE = "Charon"
-STYLE = "Natural well spoken urban Kenyan man with a rich, urban well spoken Kenyan accent"
-DIRECTION = ("Read this as a relaxed, confident product walkthrough for a Kenyan audience: warm, conversational and "
-             "flowing, with clear articulation, natural breaths and short pauses at commas and full stops. "
-             "Say 'KES' amounts as shillings, 'M-Pesa' as em-pesa, and Kenyan names naturally.")
+SPEAKERS = {"M": ("Kamau", "Charon", "Natural well spoken urban Kenyan man with a rich, urban well spoken Kenyan accent"),
+            "F": ("Achieng", "Sulafat", "Natural well spoken urban Kenyan woman with a warm, rich, urban well spoken Kenyan accent")}
+VOICE = "Charon+Sulafat"
+STYLE = " | ".join(f"{v[0]}: {v[2]}" for v in SPEAKERS.values())
+DIRECTION = ("Two presenters co-host an explainer video for a Kenyan audience, the way two news anchors share a bulletin: "
+             "each picks up smoothly from the other, with the same steady pace and energy, so it flows as one conversation. "
+             "Tone: a calm, patient teacher explaining how something works. Friendly and clear, never a sales pitch: "
+             "no hype, no exaggerated excitement, even energy, a comfortable conversational pace (not slow), clear articulation, natural breaths and "
+             "short pauses at commas and full stops. Say 'KES' amounts as shillings, 'M-Pesa' as em-pesa, and Kenyan "
+             "names naturally.")
 MODEL = os.environ.get("TTS_MODEL", "")          # chosen automatically when empty
 API = "https://generativelanguage.googleapis.com/v1beta"
 random.seed(7)
@@ -50,8 +56,10 @@ for block in re.split(r"\n## ", script)[1:]:
     if not m: continue
     n = int(m.group(1))
     lines = [l[2:].strip() for l in block.splitlines() if l.startswith("> ")]
-    if n == 1: lines = ["Think of us as your helping hand, guiding you to achieve your goals with ease."]
-    for l in lines: paras.append({"scene": n, "text": l})
+    if n == 1: lines = ["**F:** Think of us as your helping hand, guiding you to achieve your goals with ease."]
+    for l in lines:
+        m2 = re.match(r"\*\*([MF]):\*\*\s*(.*)", l)
+        paras.append({"scene": n, "spk": m2.group(1) if m2 else "M", "text": m2.group(2) if m2 else l})
 
 SAY = [(r"\*", ""), (r"P9A", "P nine A"), (r"Mauzo360", "Mauzo three-sixty"), (r"SHIF", "S.H.I.F."), (r"T-bills", "T-bills")]
 def say(t):
@@ -60,9 +68,12 @@ def say(t):
 
 def tts(model, text, path):
     if os.path.exists(path): return
-    body = {"contents": [{"parts": [{"text": f"{STYLE}. {DIRECTION}\n\nSay:\n{text}"}]}],
-            "generationConfig": {"responseModalities": ["AUDIO"], "temperature": 0.9,
-                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}}}}
+    voices = " ".join(f"{v[0]}'s voice: {v[2][0].lower() + v[2][1:]}." for v in SPEAKERS.values())
+    body = {"contents": [{"parts": [{"text": f"{DIRECTION} {voices} Read every line exactly as written, in the voice of the "
+                                             f"speaker named before it; never say the speaker names.\n\nTRANSCRIPT\n{text}"}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "temperature": 0.8,
+                                 "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
+                                     {"speaker": v[0], "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v[1]}}} for v in SPEAKERS.values()]}}}}
     for attempt in range(6):
         try:
             r = http("POST", f"{API}/models/{model}:generateContent", body)
@@ -90,6 +101,14 @@ def trim(x, thr=0.006):
     return x[max(idx[0] - int(0.04 * SR), 0): min(idx[-1] + int(0.12 * SR), len(x))]
 
 model = pick_model(); print("model:", model)
+line = lambda i: f"{SPEAKERS[paras[i]['spk']][0]}: {say(paras[i]['text'])}"
+if os.environ.get("SAMPLE"):            # e.g. SAMPLE=1-9 -> one request, OUT/sample.wav, nothing else
+    a, b = map(int, os.environ["SAMPLE"].split("-")); text = "\n".join(line(i) for i in range(a, b + 1))
+    raw = f"{OUT}/takes/sample_{hashlib.sha1((model + DIRECTION + STYLE + text).encode()).hexdigest()[:10]}.wav"
+    tts(model, text, raw)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", "highpass=f=70,deesser=i=0.3,acompressor=threshold=-20dB:ratio=2.2:attack=10:release=150:makeup=2,loudnorm=I=-16:TP=-1.5",
+                    "-ar", "48000", f"{OUT}/sample.wav"], check=True)
+    print("sample:", f"{OUT}/sample.wav"); sys.exit(0)
 # One request per SCENE (free-tier quotas allow only a few requests a minute), read as one continuous take,
 # then split back into paragraphs at the pauses Whisper finds between them.
 import difflib, whisper
@@ -102,7 +121,7 @@ last_call = 0.0
 for gi, grp in enumerate(GROUPS):
     sc = gi + 1
     idx = [i for i, p in enumerate(paras) if p["scene"] in grp]
-    text = "\n\n".join(say(paras[i]["text"]) for i in idx)
+    text = "\n".join(line(i) for i in idx)
     h = hashlib.sha1(f"{model}|{VOICE}|{STYLE}|{DIRECTION}|{text}".encode()).hexdigest()[:12]
     path = f"{OUT}/takes/group{sc:02d}_{h}.wav"
     if not os.path.exists(path):
@@ -155,7 +174,13 @@ for gi, grp in enumerate(GROUPS):
             raw = subprocess.run(["ffmpeg", "-v", "error", "-i", tmp, "-af", f"atempo={185 / wpm:.4f}", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
             takes[i] = np.frombuffer(raw, np.float32).copy(); print(f"  para {i}: {wpm:.0f} wpm -> 185 wpm")
     print(f"group {grp}: {len(idx)} paragraphs, " + ", ".join(f"{len(takes[i]) / SR:.1f}s" for i in idx))
-for i, p in enumerate(paras): print(f"{i:02d} {len(takes[i]) / SR:5.1f}s  {p['text'][:60]}")
+for i, p in enumerate(paras): print(f"{i:02d} {p['spk']} {len(takes[i]) / SR:5.1f}s  {p['text'][:60]}")
+# match the two presenters' levels (RMS of speech above a gate), so neither sounds closer to the mic
+def speech_rms(x): x = x[np.abs(x) > 0.02]; return float(np.sqrt(np.mean(x ** 2))) if len(x) else 1.0
+lvl = {k: speech_rms(np.concatenate([takes[i] for i, p in enumerate(paras) if p["spk"] == k])) for k in SPEAKERS}
+ref = float(np.mean(list(lvl.values())))
+for i, p in enumerate(paras): takes[i] = takes[i] * (ref / lvl[p["spk"]])
+print("speaker levels", {k: round(20 * np.log10(v), 1) for k, v in lvl.items()})
 
 # Assembly: music-only opening, scene lead-ins, natural gaps, holds solved to hit TARGET.
 TARGET = float(os.environ.get("TARGET", 600.0))
@@ -164,7 +189,9 @@ tail = 9.0
 hold_w = {2: 1.5, 3: 1, 6: 2, 7: 2.5, 9: 2.5, 11: 2, 12: 3, 13: 2, 14: 2.5, 15: 2.5, 16: 1.5, 18: 2.5, 20: 1.5, 21: 3, 22: 2, 23: 1.5,
           24: 2, 25: 1.5, 26: 1.5, 27: 2, 29: 2.5, 30: 2.5, 31: 2, 32: 2, 35: 2.5, 36: 1.5, 37: 2.5, 39: 1.5, 40: 2, 42: 2.5, 43: 2,
           45: 1.5, 47: 2, 48: 1.5}
-gaps = [random.uniform(0.55, 0.85) for _ in paras]
+# co-anchor timing: a hand-over is picked up a little quicker than a pause within one presenter's lines
+gaps = [random.uniform(0.35, 0.5) if i + 1 < len(paras) and paras[i + 1]["spk"] != p["spk"] and paras[i + 1]["scene"] == p["scene"]
+        else random.uniform(0.55, 0.85) for i, p in enumerate(paras)]
 base = sum(len(x) / SR for x in takes) + sum(gaps) + sum(lead.values()) + tail
 scale = (TARGET - base) / sum(hold_w.values())
 print("speech+gaps", round(base, 1), "hold scale", round(scale, 3))
@@ -177,7 +204,7 @@ for i, (p, x) in enumerate(zip(paras, takes)):
     if p["scene"] != prev:
         timeline.append({"scene_start": p["scene"], "t": round(t, 3)}); sil(lead[p["scene"]]); prev = p["scene"]
     start = t; add(x)
-    timeline.append({"line": i, "para": i, "scene": p["scene"], "text": p["text"], "start": round(start, 3), "end": round(t, 3), "words": []})
+    timeline.append({"line": i, "para": i, "scene": p["scene"], "speaker": SPEAKERS[p["spk"]][1], "text": p["text"], "start": round(start, 3), "end": round(t, 3), "words": []})
     sil(gaps[i] + (hold_w.get(i, 0) * scale))
 sil(tail)
 y = np.concatenate(track)[: int(TARGET * SR)]
