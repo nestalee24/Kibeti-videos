@@ -12,6 +12,9 @@ const W = (i, word, nth = 0) => {      // time a word is spoken inside paragraph
   const norm = w => w.w.replace(/[^\w’'-]/g, '').toLowerCase(); const q = word.toLowerCase();
   let hits = ws.filter(w => norm(w) === q || norm(w).replace(/-/g, '') === q);
   if (!hits.length) hits = ws.filter(w => norm(w).startsWith(q));
+  // Whisper's usual spellings of Kenyan names (Wanjiru is heard as "one Jiru": the name starts at "one")
+  const ALIAS = { wanjiru: ['one', 'wanjiro', 'wanjeru'], beti: ['betty', 'betti'], kibe: ['kibet', 'kibbe'], chama: ['charmer', 'chamma', 'charma'], sacco: ['saco', 'sako', 'sacco'] };
+  if (!hits.length && ALIAS[q]) hits = ws.filter(w => ALIAS[q].includes(norm(w)));
   if (hits[nth]) return hits[nth].t;
   // Whisper may spell a Kenyan name differently: place the word by its share of the paragraph's script text
   const ln = lines.filter(l => l.para === i); const txt = ln.map(l => l.text).join(' ').split(/\s+/);

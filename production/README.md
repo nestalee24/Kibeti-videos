@@ -1,7 +1,18 @@
-# Kibeti walkthrough video: production pipeline (v2)
+# Kibeti walkthrough video: production pipeline (v3)
 
-A 10:00 explainer of the Kibeti app (`src/kibeti.html`), narrated by a Kenyan male voice and built
+A 10:00 explainer of the Kibeti app (`src/kibeti.html`), narrated by two Kenyan presenters (male and female, news-desk style) and built
 from the real app interface, delivered in **4K UHD (3840×2160, 30 fps)**.
+
+## What changed in v3
+
+| Area | v2 | v3 |
+|---|---|---|
+| Voice | Charon alone, read like a product pitch | **Two presenters**: Charon (M) and **Sulafat** (F), from one Gemini **multi-speaker** request per take, so hand-overs are natural |
+| Tone | Upbeat walkthrough | **Calm teacher**: even energy, no hype, ~147 words a minute |
+| Script | One narrator | Each line is marked `**M:**` or `**F:**`. They take turns by topic (2–3 lines each, ~50/50) with short links ("Let's take Wanjiru…", "Which brings us to…"). Same 52 paragraphs and sync words |
+| Hand-overs | n/a | Picked up 0.35–0.5 s after the other presenter (0.55–0.85 s within one presenter); both voices level-matched |
+| Voice QA | Whisper + QA agent | Plus a **speaker check** with a speaker-verification encoder (Resemblyzer): every line confirmed in the right voice |
+| Music | −25 LUFS under the voice, crossfaded | **−34.5 LUFS** under the voice (measured over all speech), **5 s of quiet between songs**, 1.5 s fade-ins, 3 s fade-outs, song 1 reprised to close |
 
 ## What changed in v2
 
@@ -20,7 +31,7 @@ from the real app interface, delivered in **4K UHD (3840×2160, 30 fps)**.
 | Step | File | What it does |
 |---|---|---|
 | Script | `../script/kibeti-10min-script.md` | Narration lines start with `> `; scene 1 voice line is the client's own. |
-| Narration | `build_vo_gemini.py` | Gemini TTS, voice Charon + style prompt. Scenes are grouped into 4 long takes (the free tier allows 10 requests per model per day), each read in one continuous take, then split into paragraphs at the pauses found by Whisper. Music-only holds are solved so the track is exactly 600 s. Light mastering only. |
+| Narration | `build_vo_gemini.py` | Gemini multi-speaker TTS (Charon + Sulafat, each with a style prompt; teacher-tone direction). `SAMPLE=a-b` renders a short excerpt for approval. Scenes are grouped into 4 long takes (the free tier allows 10 requests per model per day), each read in one continuous take, then split into paragraphs at the pauses found by Whisper. Music-only holds are solved so the track is exactly 600 s. Light mastering only. |
 | Word timing + QA data | `align_words.py` | Whisper (`small.en`, word timestamps) → word times for the edit and `whisper_qa.json` (script vs heard, per paragraph). |
 | Music + mix | `build_mix_lofi.py` | Loudness-matches `music/lofi_1-3.mp3` to −16 LUFS, plays 1→2→3 with 5 s of quiet between songs (1.5 s fade-in, 3 s fade-out) and a 25 s reprise of song 1 to close, rides the bed (−34.5 LUFS measured under speech; about 7 dB higher in gaps; +7 dB lift under the hook), fast 0.5 s fall / slow 0.8 s rise, voice at −15 LUFS, peak-limited. |
 | Screen capture | `rec/recorder.js`, `rec/shots.js`, `rec/common.js` | Drives the real app in Chromium with `--force-device-scale-factor` so CDP screencast frames are full resolution; logs every tap, swipe, drag and UI rectangle. Profile snapshots chain the sample data scene by scene. |
@@ -41,6 +52,7 @@ from the real app interface, delivered in **4K UHD (3840×2160, 30 fps)**.
 # or GEMINI_KEY_FILE pointing at a file outside the repo)
 TTS_MODEL=gemini-3.1-flash-tts-preview python3 build_vo_gemini.py <work>/vo
 python3 align_words.py <work>/vo small.en
+# speaker check: every line in the right voice (pip install resemblyzer)
 python3 build_mix_lofi.py <work>
 # shots (each restores its profile snapshot), then the edit and the 4K render
 rec/rec_all.sh s1_splash s1_tour ...

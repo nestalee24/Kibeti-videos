@@ -75,7 +75,7 @@ for a, b in spans:
     if merged and a - merged[-1][1] < 1.6: merged[-1][1] = max(merged[-1][1], b)
     else: merged.append([a, b])
 bed_lufs = -16.0
-UNDER, OPEN = -34.3 - bed_lufs, -27.3 - bed_lufs           # gains in dB relative to the -16 LUFS bed (-34.3 lands at about -34.5 LUFS measured)
+UNDER, OPEN = -34.5 - bed_lufs, -27.5 - bed_lufs           # gains in dB relative to the -16 LUFS bed (measured over all speech: about -34.5 LUFS)
 env = np.full(N, OPEN, np.float32)
 for a, b in merged: env[int(max(a, 0) * SR): int(min(b, DUR) * SR)] = UNDER
 first = merged[0][0]
@@ -94,6 +94,7 @@ run("ffmpeg", "-v", "error", "-y", "-i", f"{S}/premix.wav", "-af", "alimiter=lim
 def seg_lufs(arr, a, b, name):
     p = f"{S}/_seg.wav"; wavfile.write(p, SR, arr[int(a * SR): int(b * SR)]); return name, round(lufs(p), 1)
 bedonly = mu * gain[:, None]
-speech = [(a, b) for a, b in merged if b - a > 6]
-a, b = speech[len(speech) // 2]
-print("voice", seg_lufs(vo, a, b, "")[1], "LUFS | bed under voice", seg_lufs(bedonly, a, b, "")[1], "LUFS | bed in opening", seg_lufs(bedonly, 0.5, 8, "")[1], "LUFS | whole mix", round(lufs(f"{S}/mix.wav"), 1))
+# measured over ALL speech spans (not one sample span), so the figure reflects the whole video
+def spans_lufs(arr):
+    p = f"{S}/_seg.wav"; wavfile.write(p, SR, np.concatenate([arr[int((a + 0.6) * SR): int((b - 0.4) * SR)] for a, b in merged if b - a > 3])); return round(lufs(p), 1)
+print("voice", spans_lufs(vo), "LUFS | bed under voice", spans_lufs(bedonly), "LUFS | bed in opening", seg_lufs(bedonly, 0.5, 8, "")[1], "LUFS | whole mix", round(lufs(f"{S}/mix.wav"), 1))
