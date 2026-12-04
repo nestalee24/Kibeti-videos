@@ -165,21 +165,45 @@ for gi, grp in enumerate(GROUPS):
         cut = lo + int(((good[-1][0] + good[-1][1]) / 2) * hop) if good else (lo + hi) // 2
         cuts.append(cut / SR)
     cuts.append(len(x) / SR)
+    # Guard against a clipped word ending: if a clip opens with a short burst (< 0.35 s) followed by a real pause
+    # (>= 0.3 s), that burst is the tail of the previous paragraph's last word, so move the cut to after it.
+    hop = int(0.01 * SR)
+    for k in range(1, len(idx)):
+        a0, a1 = int(cuts[k] * SR), int(cuts[k + 1] * SR)
+        env_ = np.array([np.abs(x[j:j + hop]).max() for j in range(a0, a1 - hop, hop)])
+        loud = np.where(env_ > 0.012)[0]
+        if not len(loud): continue
+        j = loud[0]; q = 0; e_ = j
+        while e_ < len(env_) and (e_ - q) - j < 35:       # scan while the burst is still short enough to be a word tail
+            if env_[e_] > 0.012: q = 0
+            else:
+                q += 1
+                if q >= 30: break
+            e_ += 1
+        if q >= 30 and (e_ - q) - j < 35 and np.any(env_[e_:] > 0.012):
+            burst_end = e_ - q + 1; quiet_end = burst_end
+            while quiet_end < len(env_) and env_[quiet_end] <= 0.012: quiet_end += 1
+            new = (a0 + ((burst_end + quiet_end) // 2) * hop) / SR
+            print(f"  group {sc}: word tail moved back into paragraph {idx[k - 1]} (cut {cuts[k]:.2f} -> {new:.2f} s)")
+            cuts[k] = new
     for k, i in enumerate(idx):
         takes[i] = trim(x[int(cuts[k] * SR): int(cuts[k + 1] * SR)])
+        f = int(0.008 * SR); takes[i][:f] *= np.linspace(0, 1, f); takes[i][-f:] *= np.linspace(1, 0, f)   # no clicks at the edges
         # gently slow any paragraph read faster than ~195 words a minute (time-stretch, pitch kept)
         wpm = len(paras[i]["text"].split()) / (len(takes[i]) / SR) * 60
-        if wpm > 195:
+        if wpm > 186:
             tmp = f"{OUT}/takes/_slow_{i}.wav"; wavfile.write(tmp, SR, takes[i])
-            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", tmp, "-af", f"atempo={185 / wpm:.4f}", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
-            takes[i] = np.frombuffer(raw, np.float32).copy(); print(f"  para {i}: {wpm:.0f} wpm -> 185 wpm")
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", tmp, "-af", f"atempo={178 / wpm:.4f}", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+            takes[i] = np.frombuffer(raw, np.float32).copy(); print(f"  para {i}: {wpm:.0f} wpm -> 178 wpm")
     print(f"group {grp}: {len(idx)} paragraphs, " + ", ".join(f"{len(takes[i]) / SR:.1f}s" for i in idx))
 for i, p in enumerate(paras): print(f"{i:02d} {p['spk']} {len(takes[i]) / SR:5.1f}s  {p['text'][:60]}")
 # match the two presenters' levels (RMS of speech above a gate), so neither sounds closer to the mic
 def speech_rms(x): x = x[np.abs(x) > 0.02]; return float(np.sqrt(np.mean(x ** 2))) if len(x) else 1.0
 lvl = {k: speech_rms(np.concatenate([takes[i] for i, p in enumerate(paras) if p["spk"] == k])) for k in SPEAKERS}
 ref = float(np.mean(list(lvl.values())))
-for i, p in enumerate(paras): takes[i] = takes[i] * (ref / lvl[p["spk"]])
+# per paragraph: bring each line to the common speech level (within +-3 dB), which also evens out drift inside one voice
+for i, p in enumerate(paras):
+    g = ref / speech_rms(takes[i]); takes[i] = takes[i] * float(np.clip(g, 10 ** (-3 / 20), 10 ** (3 / 20)))
 print("speaker levels", {k: round(20 * np.log10(v), 1) for k, v in lvl.items()})
 
 # Assembly: music-only opening, scene lead-ins, natural gaps, holds solved to hit TARGET.
