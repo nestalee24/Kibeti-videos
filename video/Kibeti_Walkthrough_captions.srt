@@ -1,207 +1,207 @@
 1
-00:00:08,600 --> 00:00:14,029
+00:00:08,600 --> 00:00:14,078
 Think of us as your helping hand, guiding you to achieve your goals with ease.
 
 2
-00:00:15,826 --> 00:00:22,874
-Karibu! So, what is Kibeti? Think of it as a money coach that lives right in your pocket.
+00:00:15,875 --> 00:00:22,800
+Karibu. So, what is Kibeti? Think of it as a money coach that lives right in your pocket.
 
 3
-00:00:23,220 --> 00:00:30,439
+00:00:23,145 --> 00:00:29,918
 It helps you do three simple things: make more money, grow what you already have, and protect it.
 
 4
-00:00:32,854 --> 00:00:46,276
-Now, let me be clear from the start. Kibeti is not a loan app, and it's not a betting app. We will never ask for your PIN. Your M-Pesa and your bank money stay exactly where they are: with you.
+00:00:31,671 --> 00:00:46,066
+And one thing to be clear about from the start. Kibeti is not a loan app, and it's not a betting app. We will never ask for your PIN. Your M-Pesa and your bank money stay exactly where they are: with you.
 
 5
-00:00:51,278 --> 00:00:58,726
+00:00:50,825 --> 00:00:57,861
 Getting started takes less than a minute. Tap Start free, type your first name, and choose what you're saving for.
 
 6
-00:00:59,187 --> 00:01:07,223
+00:00:58,322 --> 00:01:06,551
 School fees, a plot, a rent deposit, a car, your wedding, stock for the business. Whatever matters to you.
 
 7
-00:01:07,633 --> 00:01:15,332
-Take Wanjiru. She needs one hundred and twenty thousand shillings for school fees, in a year, and she's already put aside fifteen thousand.
+00:01:06,706 --> 00:01:15,543
+Let's take Wanjiru. She needs one hundred and twenty thousand shillings for school fees, in a year, and she's already put aside fifteen thousand.
 
 8
-00:01:18,209 --> 00:01:29,292
+00:01:17,934 --> 00:01:28,567
 And just like that, Kibeti tells her exactly what to set aside: about eight thousand seven hundred a month. That's two thousand a week, or just under three hundred bob a day.
 
 9
-00:01:32,944 --> 00:01:36,178
+00:01:31,336 --> 00:01:34,534
 Small, clear steps. No guesswork.
 
 10
-00:01:36,489 --> 00:01:48,353
+00:01:34,845 --> 00:01:46,112
 Got another goal? Add it. An emergency fund, a holiday, that plot in Kitengela. Kibeti adds everything up and gives you one simple number to aim for every month.
 
 11
-00:01:55,383 --> 00:02:02,609
+00:01:52,535 --> 00:01:59,960
 Next, Kibeti gets to know you. How do you earn your money? A salary, a business, or a bit of both?
 
 12
-00:02:02,930 --> 00:02:16,136
+00:02:00,281 --> 00:02:13,356
 Wanjiru has a job and a side hustle. So Kibeti works out her real take-home pay, after PAYE, NSSF, SHIF and the Housing Levy, and puts her hustle right next to it.
 
 13
-00:02:19,023 --> 00:02:28,729
-Then it answers the big question: when could I go full-time on my business? Move the date, move the growth rate, and see exactly what it would take.
+00:02:15,543 --> 00:02:25,393
+Which brings us to the big question: when could she go full-time on her business? Move the date, move the growth rate, and see exactly what it would take.
 
 14
-00:02:32,996 --> 00:02:44,718
+00:02:28,931 --> 00:02:40,546
 Tell Kibeti what you'd like help with. Understanding where your money goes, saving more consistently, growing the business, or getting out of debt. Then pick the one that matters most right now.
 
 15
-00:02:47,826 --> 00:03:01,417
-Now choose your pocket coach. Kibe is direct: straight numbers, no sugar-coating. Beti is warm, and she celebrates every small win. And Tibi is loyal, cheering you on through the tough days.
+00:02:42,844 --> 00:02:57,910
+Next, you choose your pocket coach. Kibe is direct: straight numbers, no sugar-coating. Beti is warm, and she celebrates every small win. And Tibi is loyal, cheering you on through the tough days.
 
 16
-00:03:04,954 --> 00:03:13,173
+00:03:00,839 --> 00:03:09,312
 Finally, pick a check-in time that fits your day: before work, over lunch, or in the evening. Lock it in, and you're home.
 
 17
-00:03:20,140 --> 00:03:29,169
+00:03:15,671 --> 00:03:24,433
 Every morning, Home shows you what's next. Your first five minutes are a few quick wins, and each one earns you Seeds, Kibeti's rewards.
 
 18
-00:03:31,577 --> 00:03:42,133
+00:03:26,476 --> 00:03:37,968
 Your daily Money Run takes just a few minutes, and your streak keeps you going. Missed a day? No stress. Just come back tomorrow. It's about sustainable, not perfect.
 
 19
-00:03:42,717 --> 00:03:56,713
+00:03:38,210 --> 00:03:52,800
 And that green plus button is always one tap away. Save to a goal, add an investment, log a sale, record money in or money out. Or simply paste an M-Pesa message, and let Kibeti do the rest.
 
 20
-00:04:03,786 --> 00:04:12,611
+00:03:59,265 --> 00:04:09,029
 The Money tab is home for your personal money. Take-home, savings, investments and what you owe, all on one screen.
 
 21
-00:04:13,030 --> 00:04:27,853
+00:04:09,448 --> 00:04:24,959
 Need the big picture, fast? Quick answers gives you one in about thirty seconds. Your debt-free date, your net worth, a quick retirement check, or how much cash you need this week. Two or three numbers, and you've got your answer.
 
 22
-00:04:30,366 --> 00:04:40,635
-Then build your spending plan the way an expert would. Auto Budget fills in every category from your pay, and you can adjust any line you like.
+00:04:26,761 --> 00:04:38,937
+Once you have the big picture, build your spending plan the way an expert would. Auto Budget fills in every category from your pay, and you can adjust any line you like.
 
 23
-00:04:44,789 --> 00:04:52,663
+00:04:42,361 --> 00:04:50,748
 Next, track what you actually spend against that plan. Log it as you go, or just paste your M-Pesa messages.
 
 24
-00:04:55,781 --> 00:05:03,066
+00:04:53,379 --> 00:05:00,763
 Add your rent, your internet, insurance and licences, and Kibeti remembers every due date for you.
 
 25
-00:05:05,373 --> 00:05:08,835
-Set your savings goals, and watch each one grow.
+00:05:02,462 --> 00:05:06,630
+Then set your savings goals, and watch each one grow.
 
 26
-00:05:11,739 --> 00:05:18,718
+00:05:09,047 --> 00:05:16,356
 Heading to the shops? Set your limit, add items as you go, and stay within budget right up to the till.
 
 27
-00:05:20,974 --> 00:05:28,250
-There are free calculators too: for your pay, M-Pesa charges, Fuliza and your business. No sign-up needed.
+00:05:18,029 --> 00:05:26,513
+And there are free calculators too: for your pay, M-Pesa charges, Fuliza and your business. No sign-up needed.
 
 28
-00:05:30,563 --> 00:05:43,306
+00:05:28,461 --> 00:05:42,421
 And if you've got loans, even Fuliza, Kibeti helps you track them, simulate payments and see your debt-free date. Everything adds up to one number that really matters: your net worth.
 
 29
-00:05:49,810 --> 00:05:57,502
+00:05:48,440 --> 00:05:56,425
 Running a business, or a side hustle? The Business tab keeps it separate from your personal money, just the way it should be.
 
 30
-00:05:57,856 --> 00:06:02,579
+00:05:56,779 --> 00:06:01,141
 Log a sale in seconds, and watch Sales this month go up.
 
 31
-00:06:06,254 --> 00:06:15,764
-Track your pipeline, your performance and your commission. Price a job, send a professional quote, and turn it into an invoice with a single tap.
+00:06:03,920 --> 00:06:14,152
+From there, track your pipeline, your performance and your commission. Price a job, send a professional quote, and turn it into an invoice with a single tap.
 
 32
-00:06:19,456 --> 00:06:25,207
+00:06:17,236 --> 00:06:23,195
 Out on the road? Plan your customer visits on a map, and keep track of every trip.
 
 33
-00:06:28,179 --> 00:06:36,337
+00:06:25,424 --> 00:06:33,467
 Set your revenue targets, see your actuals, and know your break-even point, so you know exactly when the profit starts.
 
 34
-00:06:39,362 --> 00:06:45,124
+00:06:36,005 --> 00:06:41,968
 Look three months ahead with your cash flow, so a slow month never catches you off guard.
 
 35
-00:06:45,442 --> 00:06:56,743
+00:06:42,077 --> 00:06:54,469
 Selling with a team? Meet Mauzo360. Kibeti keeps your own sales simple, while Mauzo360 runs the whole team: reps, routes, targets and commission.
 
 36
-00:06:57,061 --> 00:07:08,074
+00:06:54,787 --> 00:07:06,562
 And when you've got staff, Kibeti works out PAYE, NSSF and SHIF for every person, prints their payslips, and gets the P9A forms ready at the end of the year.
 
 37
-00:07:15,036 --> 00:07:25,237
+00:07:12,916 --> 00:07:22,618
 When you're ready to grow, Kibeti shows you everything you own in one place. Your SACCO, your savings, T-bills, even property.
 
 38
-00:07:27,661 --> 00:07:34,665
+00:07:24,677 --> 00:07:32,093
 Projections show where your money is headed over ten years, after inflation, and what happens if you do nothing.
 
 39
-00:07:38,294 --> 00:07:44,360
+00:07:34,850 --> 00:07:41,530
 Compare market rates, run a risk test, and even find out what your business is worth today.
 
 40
-00:07:44,754 --> 00:07:53,957
+00:07:41,924 --> 00:07:51,554
 Not sure where to start? Money lessons explain things like Kenya's IPOs, Fuliza and saving, in plain, simple language.
 
 41
-00:07:56,352 --> 00:08:03,676
+00:07:53,585 --> 00:08:01,118
 And every single day, the Money Brief takes Kenya's financial news and breaks down what it means for your pocket.
 
 42
-00:08:10,072 --> 00:08:13,654
+00:08:07,028 --> 00:08:11,555
 But Kibeti isn't just about numbers. It's a coach.
 
 43
-00:08:14,044 --> 00:08:19,558
-Ask it anything in chat, or just type "lunch, three-fifty", and boom, it's logged.
+00:08:11,945 --> 00:08:17,669
+Ask it anything in chat, or just type "lunch, three-fifty", and it's logged for you.
 
 44
-00:08:23,296 --> 00:08:34,220
+00:08:20,480 --> 00:08:31,739
 Your ninety-day journey gives you one short lesson a day. Step by step, you grow: from Soil, to Sprout, to Root, all the way up to Farm.
 
 45
-00:08:37,290 --> 00:08:45,633
+00:08:34,322 --> 00:08:43,544
 Your year view shows you what's coming: paydays, school terms and the busy seasons. So you plan ahead, instead of playing catch-up.
 
 46
-00:08:46,006 --> 00:08:52,493
-Earn points and badges along the way. Bring your chama or your friends into a Money Circle, and grow together.
+00:08:43,681 --> 00:08:51,517
+Along the way, you earn points and badges. Bring your chama or your friends into a Money Circle, and grow together.
 
 47
-00:08:54,885 --> 00:09:02,108
+00:08:53,545 --> 00:09:01,163
 And when you invite someone you know, you earn too. Twenty percent for twelve months, then five percent for life.
 
 48
-00:09:05,965 --> 00:09:14,631
+00:09:05,021 --> 00:09:14,525
 Your money is your business. Hide your amounts with one tap whenever someone's looking over your shoulder, and switch to dark mode for those late nights.
 
 49
-00:09:17,753 --> 00:09:24,912
+00:09:17,161 --> 00:09:24,310
 Save, print or share any plan as a PDF. And if you ever need a hand, we're right there on WhatsApp.
 
 50
-00:09:30,751 --> 00:09:38,078
+00:09:29,784 --> 00:09:37,916
 So, whether you're saving for school fees, growing a business, or finally clearing that debt, you don't have to do it alone.
 
 51
-00:09:38,464 --> 00:09:44,621
+00:09:38,059 --> 00:09:44,440
 Kibeti is your helping hand, guiding you every single day to achieve your goals with ease.
 
 52
-00:09:45,215 --> 00:09:50,665
+00:09:45,034 --> 00:09:50,665
 Start free today. Karibu Kibeti: money, with someone in your corner.

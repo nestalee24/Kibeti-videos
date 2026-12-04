@@ -64,6 +64,13 @@ Sample user: **Wanjiru Kamau**, salaried (KES 80,000 gross) with a side hustle, 
 Every figure on screen is calculated by the app itself from these inputs. The video is filmed with the Growth
 Plan (premium) switched on, via the app's own `activatePremium()`, off camera.
 
+## Final delivery (v3)
+
+- Two co-hosts (Charon male, Sulafat female) taking turns by topic in a calm teacher tone. Speaker check 52/52 lines correct.
+- `Kibeti_Walkthrough_4K.mp4`: 3840×2160, 10:00, about 4.8 Mb/s (357 MB, delivered directly).
+- `video/Kibeti_Walkthrough_1080p_web.mp4` (95 MB) and `video/Kibeti_Walkthrough_captions.srt` updated to v3.
+- Mix: voice -15 LUFS, music under the voice -34.5 LUFS, 5 s of quiet between songs, peak -2.2 dBFS.
+
 ## Final delivery (v2)
 
 - `Kibeti_Walkthrough_4K.mp4`: 3840×2160, 30 fps, 10:00, H.264 (delivered directly, too large for the repo).
