@@ -73,6 +73,15 @@
   #callout .sub { font-family: 'DM Sans'; font-weight: 600; font-size: 30px; color: #3B3427; background: rgba(243,234,218,.92); padding: 10px 18px; margin-top: 14px; display: inline-block;
     transform: rotate(.8deg); filter: drop-shadow(3px 5px 4px rgba(58,42,18,.22)); }
   #callout { max-width: 700px; }
+  /* word-by-word captions: white text, the spoken word on a Kibeti-green box */
+  #caps { position: absolute; left: 0; right: 0; bottom: 64px; display: flex; justify-content: center; pointer-events: none; opacity: 0; }
+  #caps .box { background: rgba(12,30,19,.78); border-radius: 22px; padding: 12px 18px; font-family: 'DM Sans'; font-weight: 800; font-size: 50px; line-height: 1.15; color: #fff; letter-spacing: -.3px; white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.22); }
+  #caps .w { display: inline-block; padding: 2px 9px; margin: 0 2px; border-radius: 12px; }
+  #caps .w.on { background: #26813E; box-shadow: 0 4px 14px rgba(38,129,62,.45); }
+  /* chapter label where a chapter starts mid-scene */
+  #chap { position: absolute; left: 60px; top: 54px; display: flex; align-items: stretch; opacity: 0; pointer-events: none; }
+  #chap .k { font-family: 'Archivo Black'; font-size: 22px; letter-spacing: 3px; color: #F3EADA; background: #1F7A3E; padding: 12px 16px; display: flex; align-items: center; }
+  #chap .t { font-family: 'Fraunces'; font-variation-settings: 'SOFT' 100; font-weight: 900; font-size: 34px; color: #1C1B17; background: rgba(243,234,218,.95); padding: 8px 22px; box-shadow: 0 10px 26px rgba(60,40,10,.15); }
 </style>
 </head>
 <body>
@@ -136,6 +145,8 @@
   <div id="vign"></div>
   <canvas id="grain" width="480" height="270"></canvas>
   <div id="end"><img src="assets/kibeti_logo.jpg"><h1>Kibeti</h1><div class="tag">Money, with someone in your corner.</div><div class="cta">Start free today →</div><div class="url">kibeti.mwalimubiashara.com</div></div>
+  <div id="chap"><div class="k">CHAPTER</div><div class="t" id="chapT"></div></div>
+  <div id="caps"><div class="box" id="capBox"></div></div>
   <div id="fade"></div>
 </div>
 <script src="paper.js"></script>

@@ -175,6 +175,18 @@
       if (co && cok > 0.02) { const r = pill.getBoundingClientRect(), SS = window.STAGE_SCALE || 1; cb = { x: r.left / SS, y: r.top / SS, w: r.width / SS, h: r.height / SS }; }
       window.renderPaper(t, ED, { camX: c.x, highlight: hl, callout: co, calloutBox: cb, toScreen, phoneBox: { x: c.x - (PH.w / 2) * c.s } });
     }
+    // captions (skipped when window.__NOCAPS) and mid-scene chapter labels
+    const cap = window.__NOCAPS ? null : (ED.captions || []).find(c => t >= c.t0 && t < c.t1);
+    const capEl = $('caps'), box = $('capBox');
+    if (cap) {
+      if (box.__c !== cap) { box.innerHTML = cap.words.map(w => `<span class="w">${w.w.replace(/</g, '&lt;')}</span>`).join(''); box.__c = cap; }
+      const on = cap.words.findIndex((w, i) => t >= w.t && t < (cap.words[i + 1] ? cap.words[i + 1].t : w.e + 0.25));
+      [...box.children].forEach((sp, i) => sp.classList.toggle('on', i === on));
+      const k = clamp((t - cap.t0) / 0.12, 0, 1) * clamp((cap.t1 - t) / 0.12, 0, 1); capEl.style.opacity = k; capEl.style.transform = `translateY(${(1 - easeOut(clamp((t - cap.t0) / 0.12, 0, 1))) * 8}px)`;
+    } else capEl.style.opacity = 0;
+    const ch = (ED.chapters || []).find(c => c.tag && t >= c.t && t < c.t + 4.6);
+    if (ch) { setText('chapT', ch.title); const k = clamp((t - ch.t) / 0.4, 0, 1) * clamp((ch.t + 4.6 - t) / 0.4, 0, 1); $('chap').style.opacity = k; $('chap').style.transform = `translateX(${(1 - easeOut(k)) * -30}px)`; }
+    else $('chap').style.opacity = 0;
     // fades
     let fo = 0; for (const f of ED.fades || []) if (t >= f.t0 && t <= f.t1) fo = lerp(f.from, f.to, ease((t - f.t0) / (f.t1 - f.t0)));
     $('fade').style.opacity = fo;

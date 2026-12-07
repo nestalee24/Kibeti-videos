@@ -13,9 +13,10 @@ const [editPath, mode, out, ...rest] = process.argv.slice(2);
   // and the fast capture path works (capturing a 2x device-scale page is ~4x slower).
   const page = await b.newPage({ viewport: { width: 1920 * DSF, height: 1080 * DSF }, deviceScaleFactor: 1 });
   await page.addInitScript(s => { window.STAGE_SCALE = s; document.addEventListener('DOMContentLoaded', () => {
-    const st = document.createElement('style'); st.textContent = `html,body{width:${1920 * s}px!important;height:${1080 * s}px!important}#stage{transform:scale(${s});transform-origin:0 0}` + (window.__NOPAPER ? '#paperBack,#paperFront{display:none}' : ''); document.head.appendChild(st); }); }, DSF);
+    const st = document.createElement('style'); st.textContent = `html,body{width:${1920 * s}px!important;height:${1080 * s}px!important}#stage{width:1920px;height:1080px;right:auto;bottom:auto;transform:scale(${s});transform-origin:0 0}` + (window.__NOPAPER ? '#paperBack,#paperFront{display:none}' : ''); document.head.appendChild(st); }); }, DSF);
   await page.addInitScript(e => { window.EDIT = e; }, EDIT);
   if (process.env.NOPAPER) await page.addInitScript(() => { window.__NOPAPER = 1; });
+  if (process.env.NOCAPS) await page.addInitScript(() => { window.__NOCAPS = 1; });
   await page.goto('file://' + path.join(__dirname, 'index.html'), { waitUntil: 'load' });
   await page.evaluate(() => window.compReady);
   await page.waitForTimeout(500);

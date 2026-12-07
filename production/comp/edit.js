@@ -225,6 +225,45 @@ const edit = {
   wipes: [3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => SC(n) - 0.4),
   end: { t0: 589.2 }, fades: [{ t0: 599.2, t1: 600, from: 0, to: 0.0 }],
 };
+// word-by-word captions: script words (correct spelling) timed by aligning them to Whisper's words
+const nrm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+function timeScriptWords(l) {
+  const sw = l.text.replace(/\*\*?/g, '').split(/\s+/).filter(Boolean), ww = (l.words || []).map(w => ({ ...w, e: w.e ?? w.t + (w.d || 0.2) }));
+  const a = sw.map(nrm), b = ww.map(w => nrm(w.w));
+  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Int16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] && a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const T = sw.map(() => null);
+  for (let i = 0, j = 0; i < n && j < m;) { if (a[i] && a[i] === b[j]) { T[i] = { t: ww[j].t, e: ww[j].e }; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  const t0 = ww.length ? ww[0].t : l.start, t1 = ww.length ? ww[ww.length - 1].e : l.end;
+  for (let i = 0; i < n;) {       // spread unmatched runs (numbers, names) over the gap between their neighbours
+    if (T[i]) { i++; continue; } let k = i; while (k < n && !T[k]) k++;
+    const g0 = i ? T[i - 1].e : t0, g1 = k < n ? T[k].t : t1, len = sw.slice(i, k).reduce((s, w) => s + w.length + 1, 0);
+    let acc = 0; for (let q = i; q < k; q++) { const d = (sw[q].length + 1) / len * Math.max(g1 - g0, 0.12 * (k - i)); T[q] = { t: g0 + acc, e: g0 + acc + d }; acc += d; }
+    i = k;
+  }
+  return sw.map((w, i) => ({ w, t: +T[i].t.toFixed(3), e: +Math.max(T[i].e, T[i].t + 0.08).toFixed(3) }));
+}
+const captions = [];
+for (const l of lines) {
+  const ws = timeScriptWords(l); let cur = [];
+  const flush = () => { if (cur.length) captions.push({ words: cur }); cur = []; };
+  ws.forEach((w, i) => {
+    cur.push(w); const chars = cur.reduce((s, x) => s + x.w.length + 1, 0), nx = ws[i + 1];
+    if (!nx) return flush();
+    if ((/[.?!:;]$/.test(w.w) && cur.length >= 2) || (/,$/.test(w.w) && cur.length >= 3) || (chars + nx.w.length > 40 && !(/[.?!:;,]$/.test(nx.w) && chars + nx.w.length <= 48)) || (cur.length >= 7 && !/[.?!:;,]$/.test(nx.w))) flush();
+  });
+}
+captions.forEach((c, i) => { c.t0 = c.words[0].t - 0.08; const nx = captions[i + 1]; c.t1 = Math.min(nx ? nx.words[0].t - 0.08 : 1e9, c.words[c.words.length - 1].e + 0.7); });
+edit.captions = captions;
+// chapters (YouTube description, MP4 chapter markers, WhatsApp clips). tag: show a small on-screen label (no scene card there)
+edit.chapters = [
+  [0, 'Welcome'], [SC(2), 'What is Kibeti?'], [SC(3), 'Set your first goal'], [SC(4), 'Your personal plan'],
+  [SC(5), 'Home & your daily Money Run'], [SC(6), 'Spending plan & tracking'], [P(23) - 0.5, 'Bills & savings goals', 1],
+  [P(25) - 0.5, 'Shopping, calculators & loans', 1], [SC(7), 'Business: sales & invoices'], [P(34) - 0.5, 'Team sales & payroll', 1],
+  [SC(8), 'Investments & growing your money'], [SC(9), 'Your coach & 90-day journey'], [P(45) - 0.5, 'Points, badges & referrals', 1],
+  [SC(10), 'Privacy & safety'], [SC(11), 'Get started'],
+].map(([t, title, tag]) => ({ t: +t.toFixed(3), title, tag: !!tag }));
+fs.writeFileSync(require('path').dirname(OUT) + '/chapters.json', JSON.stringify(edit.chapters, null, 1));
 fs.writeFileSync(OUT, JSON.stringify(edit));
 if (missing.size) console.log('MISSING shots:', [...missing].join(' '));
 console.log('PUSHFIX', JSON.stringify([[P(3) + 0.5, P(3) + 9.5], [P(11) + 6.5, P(12) - 0.5]]));
