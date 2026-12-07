@@ -64,6 +64,13 @@ Sample user: **Wanjiru Kamau**, salaried (KES 80,000 gross) with a side hustle, 
 Every figure on screen is calculated by the app itself from these inputs. The video is filmed with the Growth
 Plan (premium) switched on, via the app's own `activatePremium()`, off camera.
 
+## Final delivery (v4: captions + chapters)
+
+- Burned-in word-by-word captions: white text on a dark bar, the spoken word on a Kibeti-green box (`#caps` in comp; `NOCAPS=1` renders the clean copy).
+- 15 chapters: built into every MP4, `video/Kibeti_YouTube_chapters.txt` for the YouTube description, small on-screen labels where a chapter starts mid-scene, and one short clip per chapter for WhatsApp.
+- Delivered directly: `Kibeti_Walkthrough_4K_captions.mp4`, `Kibeti_Walkthrough_4K_clean.mp4` (+ `.srt` for YouTube captions), 15 chapter clips.
+- Fixed: end-card logo was off-centre in 4K (stage now pinned to 1920×1080 before the ×2 scale).
+
 ## Final delivery (v3)
 
 - Two co-hosts (Charon male, Sulafat female) taking turns by topic in a calm teacher tone. Speaker check 52/52 lines correct.
