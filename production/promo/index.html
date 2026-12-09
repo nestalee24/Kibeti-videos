@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Archivo+Black&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,700..900,100;1,9..144,700..900,100&display=block">
+<style>
+  /* Kibeti feature promos: vertical 1080x1920, minimal launch-video look in the Kibeti brand */
+  :root { --g: #26813E; --gd: #174A2D; --deep: #123A22; --cream: #F4EFE4; --paper: #F3EADA; --gold: #E9B949; --ink: #1C1B17; --terra: #C9573C; --sage: #A9BFA0; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--cream); font-family: 'DM Sans', sans-serif; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--cream); }
+  .abs { position: absolute; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; }
+  #grain { position: absolute; inset: 0; opacity: .06; mix-blend-mode: multiply; pointer-events: none; z-index: 50; }
+  .layer { position: absolute; inset: 0; }
+  .center { position: absolute; left: 0; width: 1080px; text-align: center; }
+  .w { display: inline-block; will-change: transform; }
+  /* type */
+  .kick { font-family: 'DM Sans'; font-weight: 800; color: var(--ink); letter-spacing: -1.5px; }
+  .big { font-family: 'Archivo Black'; color: var(--ink); letter-spacing: -2px; line-height: 1; }
+  .serif { font-family: 'Fraunces'; font-variation-settings: 'SOFT' 100; font-weight: 900; }
+  .marker { position: absolute; background: var(--gold); border-radius: 10px; transform-origin: 0 50%; z-index: -1; }
+  .chip { position: absolute; display: inline-flex; align-items: center; gap: 14px; padding: 16px 28px 16px 16px; border-radius: 999px; background: #fff; box-shadow: 0 12px 32px rgba(60,40,10,.12); font-weight: 800; font-size: 34px; color: var(--ink); white-space: nowrap; }
+  .chip b { width: 50px; height: 50px; border-radius: 50%; background: #E8E2D4; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; font-family: 'Archivo Black'; font-weight: 400; font-size: 24px; }
+  .chip.on { background: var(--g); color: #fff; }
+  .chip.on b { background: #fff; color: var(--g); }
+  .label { position: absolute; left: 50%; top: 110px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 14px; font-family: 'Archivo Black'; font-size: 26px; letter-spacing: 4px; color: var(--gd); white-space: nowrap; }
+  .label img { width: 54px; height: 54px; border-radius: 14px; box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+  .pill { position: absolute; left: 110px; width: 860px; height: 132px; border-radius: 34px; background: #fff; box-shadow: 0 16px 40px rgba(60,40,10,.14); display: flex; align-items: center; justify-content: space-between; padding: 0 46px; box-sizing: border-box; }
+  .pill .n { font-family: 'Archivo Black'; font-size: 64px; color: var(--ink); letter-spacing: -1px; }
+  .pill .u { font-size: 42px; font-weight: 700; color: #5B6B60; }
+  .pill.hot { background: var(--terra); }
+  .pill.hot .n { color: #fff; } .pill.hot .u { color: #FBE3D6; }
+  /* phone */
+  #phone { position: absolute; left: 0; top: 0; width: 416px; height: 870px; transform-origin: 208px 435px; }
+  #pshadow { position: absolute; left: 20px; top: 40px; width: 400px; height: 840px; border-radius: 70px; background: rgba(40,25,5,.30); filter: blur(40px); transform: translate(10px, 40px); }
+  #pbody { position: absolute; inset: 0; border-radius: 64px; background: linear-gradient(135deg, #3b3f44, #0d0f11 40%, #2a2d31 70%, #111 100%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.12), inset 0 0 0 5px #050607; }
+  #screen { position: absolute; left: 13px; top: 13px; width: 390px; height: 844px; border-radius: 51px; overflow: hidden; background: #F4F4F1; }
+  #status { position: absolute; left: 0; top: 0; width: 390px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 38px; box-sizing: border-box; font-weight: 700; font-size: 16px; z-index: 3; background: #fff; color: #0b0b0b; }
+  #island { position: absolute; left: 50%; top: 11px; width: 108px; height: 30px; margin-left: -54px; border-radius: 16px; background: #000; z-index: 4; }
+  #app { position: absolute; left: 0; top: 44px; width: 390px; height: 800px; display: block; }
+  #glare { position: absolute; inset: 0; border-radius: 51px; background: linear-gradient(115deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 35%); pointer-events: none; z-index: 5; }
+  #tap { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(38,129,62,.28); box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 6px 18px rgba(0,0,0,.18); z-index: 7; opacity: 0; }
+  /* green statement + CTA */
+  #wipe { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--gd); }
+  .step { position: absolute; bottom: 0; width: 120px; border-radius: 22px 22px 0 0; background: var(--g); }
+  .cta { position: absolute; left: 50%; display: inline-flex; align-items: center; gap: 18px; padding: 30px 70px; border-radius: 999px; background: #fff; color: var(--gd); font-weight: 800; font-size: 60px; white-space: nowrap; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  .spark { position: absolute; width: 60px; height: 60px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<canvas id="grain" width="270" height="480"></canvas>
+<script src="promo.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "id": "01_goals",
+  "feature": "Savings goals",
+  "voice": "F",
+  "vo": [
+    {"text": "Saving for school fees?"},
+    {"text": "A hundred and twenty thousand shillings in one year can feel like a lot."},
+    {"text": "Just tell Kibeti what you're saving for, how much, and by when."},
+    {"text": "And it breaks it down for you: about eight thousand seven hundred a month, two thousand a week, or just under three hundred bob a day."},
+    {"text": "Big goal. Small steps."},
+    {"text": "Start free on Kibeti."}
+  ]
+}
