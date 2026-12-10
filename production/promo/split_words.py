@@ -11,13 +11,17 @@ r = m.transcribe(f"{D}/take.wav", word_timestamps=True, language="en")
 W = [w for s in r["segments"] for w in s["words"]]
 print(" ".join(w["word"].strip() for w in W))
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
-# split by the script's word counts per line (Whisper keeps one token per spoken word), snapped +-1 to the longest gap
+# line starts: the first Whisper word matching each line's key (spec "key", else its first word), searched in
+# order from a little before where the word count expects it; falls back to the word-count guess, snapped to the longest gap
 starts = [0]; acc = 0
-for l in lines[:-1]:
-    acc += len(l.split()); k = min(max(acc, 1), len(W) - 1)
-    cands = [j for j in (k - 1, k, k + 1) if 1 <= j < len(W)]
-    k = max(cands, key=lambda j: (W[j]["start"] - W[j - 1]["end"]) - (0.02 if j != k else 0))
-    starts.append(k)
+for i, l in enumerate(lines[1:], 1):
+    acc += len(lines[i - 1].split()); key = norm(spec["vo"][i].get("key", l.split()[0]))
+    lo = starts[-1] + 1; hit = next((j for j in range(lo, len(W)) if norm(W[j]["word"]) and
+               (norm(W[j]["word"]).startswith(key) or key.startswith(norm(W[j]["word"])))), None)
+    if hit is None:
+        k = min(max(acc, lo), len(W) - 1); cands = [j for j in (k - 1, k, k + 1) if lo <= j < len(W)]
+        hit = max(cands, key=lambda j: (W[j]["start"] - W[j - 1]["end"]) - (0.02 if j != k else 0))
+    starts.append(hit)
 info = []
 for i, k in enumerate(starts):
     k2 = starts[i + 1] if i + 1 < len(starts) else len(W)

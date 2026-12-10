@@ -1,0 +1,27 @@
+{
+  "id": "02_takehome",
+  "feature": "Take-home pay",
+  "voice": "M",
+  "vo": [
+    {
+      "text": "Eighty thousand a month?"
+    },
+    {
+      "text": "That's not what lands in your account."
+    },
+    {
+      "text": "P.A.Y.E., N.S.S.F., SHIF and the Housing Levy all take their cut first.",
+      "key": "pay"
+    },
+    {
+      "text": "Type your gross pay into Kibeti, and it works out your real take-home."
+    },
+    {
+      "text": "Fifty-seven thousand, eight hundred and seventy-seven. Now you know what you're really working with.",
+      "key": "57"
+    },
+    {
+      "text": "Start free on Kibeti."
+    }
+  ]
+}

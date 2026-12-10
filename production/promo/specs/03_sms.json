@@ -1,0 +1,25 @@
+{
+  "id": "03_sms",
+  "feature": "Paste an M-Pesa SMS",
+  "voice": "F",
+  "vo": [
+    {
+      "text": "Your M-Pesa messages already know where your money went."
+    },
+    {
+      "text": "So why type it all again?"
+    },
+    {
+      "text": "Copy your M-Pesa SMS, tap plus, then Paste M-Pesa SMS."
+    },
+    {
+      "text": "Kibeti reads the amount, who you paid, and when."
+    },
+    {
+      "text": "Pick personal or business, tap save. Logged."
+    },
+    {
+      "text": "Start free on Kibeti."
+    }
+  ]
+}
