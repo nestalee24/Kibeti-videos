@@ -190,10 +190,46 @@
     return n;
   }
 
+  // blurred colour orbs behind a scene (glass panels frost them); drift(t, on) moves them
+  const orbs = (list, op = 1) => {
+    const os = list.map(([c, d, x, y]) => { const n = el(`<div class="dot orb" style="width:${d}px;height:${d}px;margin:${-d / 2}px 0 0 ${-d / 2}px;left:${x}px;top:${y}px;background:${c};opacity:${op}"></div>`); $w.insertBefore(n, $w.firstChild); return n; });
+    os.drift = (t, on) => os.forEach((o, i) => { show(o, on); if (on) o.style.transform = `translate(${Math.sin(t * .5 + i * 2) * 90}px, ${Math.cos(t * .4 + i) * 110}px) scale(${1 + .1 * Math.sin(t * .7 + i) + beat(t) * .04})`; });
+    return os;
+  };
+
+  // end card v2 (green field): four brand dots fly together, logo springs in, "Kibeti", store badges, "DOWNLOAD NOW".
+  // render(t, t6) with t6 = the downbeat the green field arrives on; the voice says "Download Kibeti now." about a beat later
+  function storeEnd() {
+    const N = {}, dot = (d, c) => el(`<div class="dot" style="width:${d}px;height:${d}px;margin:${-d / 2}px 0 0 ${-d / 2}px;background:${c}"></div>`);
+    N.orbs = orbs([['#E9B949', 420, 300, 760], ['#7FC08F', 520, 820, 1250], ['#174A2D', 560, 760, 420]], .55);
+    N.logo = el(`<img class="abs" src="assets/kibeti_logo.jpg" style="left:400px;top:600px;width:280px;height:280px;border-radius:66px;box-shadow:0 30px 70px rgba(0,0,0,.35)">`);
+    N.name = el(`<div class="center" style="top:930px;font-size:110px;font-weight:800;color:#fff;letter-spacing:-3px">Kibeti</div>`);
+    N.badges = [
+      `<svg width="44" height="48" viewBox="0 0 44 48"><path d="M3 2 L26 24 L3 46 Q1 45 1 42 V6 Q1 3 3 2Z" fill="#34A853"/><path d="M3 2 L33 19 L26 24Z" fill="#FBBC04"/><path d="M3 46 L33 29 L26 24Z" fill="#EA4335"/><path d="M33 19 L42 24 L33 29 L26 24Z" fill="#4285F4"/></svg><span><small>GET IT ON</small>Google Play</span>`,
+      `<svg width="46" height="46" viewBox="0 0 46 46"><rect width="46" height="46" rx="11" fill="#1A8CFF"/><path d="M23 9 L13 32 M23 9 L33 32 M10 27 H36" stroke="#fff" stroke-width="4.2" stroke-linecap="round" fill="none"/></svg><span><small>Download on the</small>App Store</span>`]
+      .map((h, i) => el(`<div class="badge glass dark" style="left:${i ? 556 : 160}px;top:1130px">${h}</div>`));
+    N.dl = el(`<div class="center" style="top:1290px;font-size:34px;font-weight:700;letter-spacing:6px;color:rgba(244,239,228,.8)">DOWNLOAD NOW</div>`);
+    N.conv = ['#E9B949', '#F4EFE4', '#C9573C', '#A9BFA0'].map(c => dot(90, c));
+    N.render = (t, t6) => {
+      const on = t >= t6 - .05; N.orbs.drift(t, on);
+      [N.logo, N.name, N.dl, ...N.badges, ...N.conv].forEach(n => show(n, on)); if (!on) return;
+      const T = t6 + .45;
+      N.conv.forEach((d, i) => { const k = eio(P(t, t6, .5)); const a = i * Math.PI / 2 + .6;
+        css(d, { left: 540 + Math.cos(a) * 700 * (1 - k) + 'px', top: 740 + Math.sin(a) * 700 * (1 - k) + 'px' }); d.style.transform = `scale(${1 - P(t, T - .05, .15)})`; });
+      const lg = spring(P(t, T, .9)); N.logo.style.opacity = clamp(lg * 2);
+      N.logo.style.transform = `scale(${lg}) rotate(${(1 - lg) * -14 + Math.sin(t * 1.3) * 1.5}deg) translateY(${Math.sin(t * 1.6) * 6}px)`;
+      const kn = eo(P(t, T + .45, .5)); N.name.style.opacity = kn; N.name.style.transform = `translateY(${(1 - kn) * 50}px)`;
+      N.badges.forEach((g, i) => { const k = back(P(t, T + .85 + i * .15, .5), 1.8); g.style.opacity = clamp(k * 2); g.style.transform = `translateY(${(1 - k) * 60}px) scale(${.9 + .1 * k})`; });
+      const kd = P(t, T + 1.35, .5); N.dl.style.opacity = eo(kd) * .9; N.dl.style.letterSpacing = lerp(16, 6, eo(kd)) + 'px';
+    };
+    N.cues = (cue, t6) => { cue(t6 + .2, 'whoosh_soft', -8); cue(t6 + .45, 'chime', -5); cue(t6 + 1.2, 'pop', -7); cue(t6 + 1.35, 'pop2', -7); cue(t6 + 1.85, 'tick', -8); };
+    return N;
+  }
+
   // a stage word that counts up a number, KES style
   const money = v => 'KES ' + Math.round(v).toLocaleString('en-US');
 
-  window.PROMO = { $s, $w, clamp, lerp, P, eo, eio, back, spring, el, css, show, pop, bg, phone, money, beat, nextBeat, snap, grid, voPlace, field, odometer, cursor, vo, timemap, camera, words, rise, float, label, endCard,
+  window.PROMO = { orbs, storeEnd, $s, $w, clamp, lerp, P, eo, eio, back, spring, el, css, show, pop, bg, phone, money, beat, nextBeat, snap, grid, voPlace, field, odometer, cursor, vo, timemap, camera, words, rise, float, label, endCard,
     scene: def => { window.SCENE = def; window.compReady = (async () => { await document.fonts.ready; if (def.init) await def.init(); return true; })(); } };
   window.renderFrame = async t => { const c = camera(t); bg(t, c); await window.SCENE.render(t); applyCam(c); return true; };
 })();

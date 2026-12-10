@@ -1,163 +1,217 @@
-/* Promo 02: Take-home pay. "Eighty thousand a month? ... 57,877." Vertical, ~26 s, camera always moving. */
+/* Promo 02 (v2): Take-home pay. Music first (80.7 BPM), colour fields, glass UI, a cursor-driven pay form and a
+   zoom-through into the real app's take-home figure. "Eighty thousand a month? ... 57,877 ... Download Kibeti now."  ~29 s */
 (() => {
-  const { el, css, show, P, eo, eio, back, spring, pop, lerp, clamp, phone, money, beat, snap, vo, timemap, words, rise, float, label, endCard } = PROMO;
-  const VS = [0.4, 2.3, 4.7, 11.0, 15.6, 22.0];
-  const { W, E } = vo(VS);
-  const cues = []; const cue = (t, s, g = 0) => cues.push({ t: +t.toFixed(3), s, g });
-  // what each deduction takes from KES 80,000 (approximate split of the app's 22,123 gap, used only for bar widths)
-  const CUT = [['PAYE', 14067], ['NSSF', 4320], ['SHIF', 2200], ['Housing Levy', 1200]];
-  const gap = 80000 - 57877, sum = CUT.reduce((a, c) => a + c[1], 0); CUT.forEach(c => c[1] *= gap / sum);
+  const { el, css, show, P, eo, eio, back, spring, lerp, clamp, phone, beat, grid, voPlace, words, rise, field, odometer, cursor, orbs, storeEnd } = PROMO;
+  // Scenes in beats (cuts on the second beat of a bar, the backbeat): hook 0-6 | the cuts 6-14 | the form 14-22 | the reveal 22-32 | end 32-38
+  const B = grid();
+  const cues = []; const cue = (t, s, g = 0, p = 0) => cues.push({ t: +t.toFixed(3), s, g, p });
+  const dip = (t, d = .35) => cues.push({ t: +t.toFixed(3), s: 'dip', g: 0, d });
+  const C = { cream: '#F4EFE4', white: '#F7F4EC', gold: '#E9B949', green: '#26813E', deep: '#174A2D', terra: '#C9573C', ink: '#1C1B17', sage: '#A9BFA0' };
+  const dot = (d, c, x, y, z = '') => el(`<div class="dot" style="width:${d}px;height:${d}px;margin:${-d / 2}px 0 0 ${-d / 2}px;left:${x}px;top:${y}px;background:${c};${z}"></div>`);
+  const ws = n => [...n.querySelectorAll('.w')];
 
-  let N = {}, ph, st, endc, T0, T, wipeT;
-  const scene = { dur: 25.8, cues, cam: [] };
+  const { W, E } = voPlace([
+    [0, 0, 3, B(0)],                                   // Eighty thousand a month?
+    [1, 0, 6, B(3)],                                   // That's not what lands in your account.
+    [2, 0, 1, B(6.5)], [2, 2, 2, B(8)], [2, 3, 3, B(9)], [2, 4, 7, B(10)], [2, 8, 12, B(12)],   // PAYE | NSSF | SHIF | and the Housing Levy | all take their cut first.
+    [3, 0, 5, B(14.5)], [3, 6, 13, B(17)],             // Type your gross pay into Kibeti, | and it works out your real take-home.
+    [4, 0, 3, B(22) + .05], [4, 4, 11, B(26)],          // 57,877. | Now you know what you're really working with.
+    [5, 0, 2, B(33)],                                  // Download Kibeti now.
+  ], c => cues.push(c));
+  // what each deduction takes from 80,000 (PAYE is the rest of the app's 22,123 gap); widths on the bar are exaggerated a little for the small ones
+  const CUT = [['PAYE', 158], ['NSSF', 64], ['SHIF', 44], ['Housing Levy', 34]];
+  let N = {}, ph, cur, END;
+  const scene = { dur: 29, cues, cam: [] };
   PROMO.scene(Object.assign(scene, {
     init: async () => {
-      N.label = label('TAKE-HOME PAY');
-      // 1 hook: the salary everyone quotes
-      N.num = el(`<div class="center big" style="top:780px;font-size:128px">KES 0</div>`);
-      N.mo = el(`<div class="center serif" style="top:950px;font-size:96px;color:var(--g);font-style:italic">${words('a month?')}</div>`);
-      // 2 what actually lands: an account card with a scrambled amount
-      N.acct = el(`<div class="card" style="left:150px;top:1100px;width:780px;height:300px;padding:44px 50px">
-        <div style="font-weight:800;font-size:30px;letter-spacing:3px;color:#7A8A7E">YOUR ACCOUNT · PAYDAY</div>
-        <div class="big" style="font-size:96px;margin-top:30px;color:var(--ink)"><span id="scr">KES ??,???</span></div></div>`);
-      N.neq = el(`<div class="abs big" style="left:470px;top:960px;width:140px;text-align:center;font-size:140px;color:var(--terra)">≠</div>`);
-      // 3 the bar and its four bites
-      N.barT = el(`<div class="abs kick" style="left:100px;top:760px;font-size:44px;color:#5B6B60">Gross pay</div>`);
-      N.bar = el(`<div class="abs" style="left:100px;top:830px;width:880px;height:190px;border-radius:30px;background:var(--g);overflow:hidden"></div>`);
-      N.barL = el(`<div class="abs big" style="left:140px;top:878px;font-size:86px;color:#fff">KES 80,000</div>`);
-      N.bites = []; let x = 980;
-      CUT.forEach(([name, v], i) => {
-        const w = 880 * v / 80000; x -= w;
-        N.bites.push({ x, w, seg: el(`<div class="abs" style="left:${x}px;top:830px;width:${w}px;height:190px;background:var(--terra);border-left:4px solid var(--cream)"></div>`),
-          tag: el(`<div class="chip" style="left:0;top:0">${name}</div>`) });
+      // ---------- S1 hook (cream): the payslip, then the account ----------
+      N.k1 = el(`<div class="center kick" style="top:260px;font-size:70px">${words('That\'s not what lands.')}</div>`);
+      N.slip = el(`<div class="ui glass" style="left:150px;top:560px;width:780px;height:560px"></div>`);
+      el(`<div class="abs" style="left:56px;top:48px;font-size:28px;font-weight:800;letter-spacing:5px;color:#6B776E">PAYSLIP · NOVEMBER</div>`, N.slip);
+      el(`<div class="abs" style="left:56px;top:122px;font-size:36px;font-weight:700;color:#4C574F">Gross pay</div>`, N.slip);
+      N.slipNum = el(`<div class="abs" style="left:40px;top:180px;white-space:nowrap"><span class="kick" style="font-size:60px;color:#6B776E;margin-right:18px;vertical-align:top;line-height:190px">KES</span></div>`, N.slip);
+      N.n1 = odometer(N.slipNum, '00,000', 'big', 'font-size:190px;color:#1C1B17;letter-spacing:-4px;display:inline-flex');
+      N.mo = el(`<div class="abs serif" style="left:56px;top:400px;font-size:88px;font-style:italic;color:#26813E">${words('a month?')}</div>`, N.slip);
+      N.neq = el(`<div class="abs big" style="left:440px;top:930px;width:200px;text-align:center;font-size:170px;color:#C9573C">≠</div>`);
+      N.acct = el(`<div class="ui glass" style="left:150px;top:1180px;width:780px;height:300px"></div>`);
+      el(`<div class="abs" style="left:56px;top:46px;font-size:28px;font-weight:800;letter-spacing:5px;color:#6B776E">YOUR ACCOUNT · PAYDAY</div>`, N.acct);
+      N.scr = el(`<div class="abs big" style="left:52px;top:120px;font-size:110px;color:#1C1B17">KES ??,???</div>`, N.acct);
+      N.terraWipe = dot(100, C.terra, 540, 1030);
+      // ---------- S2 the cuts (terracotta) ----------
+      N.gp = el(`<div class="abs kick" style="left:100px;top:560px;font-size:48px;color:#F4EFE4">${words('Gross pay')}</div>`);
+      const keep = 880 - CUT.reduce((a, c) => a + c[1], 0);
+      N.bar = el(`<div class="abs" style="left:100px;top:640px;width:${keep}px;height:200px;border-radius:32px 0 0 32px;background:#F4EFE4;transform-origin:0 50%"></div>`);
+      N.barL = el(`<div class="abs big" style="left:144px;top:692px;font-size:92px;color:#1C1B17">KES 80,000</div>`);
+      let x = 980;
+      N.cuts = CUT.map(([name, w], i) => {
+        x -= w; const last = i === 0;
+        const chunk = el(`<div class="abs" style="left:${x}px;top:640px;width:${w}px;height:200px;z-index:3;background:#F4EFE4;border-left:4px solid #C9573C;box-sizing:border-box;border-radius:${last ? '0 32px 32px 0' : '0'}"></div>`);
+        const col = i % 2, row = Math.floor(i / 2);
+        const chip = el(`<div class="abs" style="background:rgba(28,27,23,.82);box-shadow:0 18px 40px rgba(0,0,0,.25);left:${100 + col * 450}px;top:${960 + row * 150}px;width:430px;height:120px;border-radius:999px;display:flex;align-items:center;gap:20px;padding:0 26px;box-sizing:border-box;font-size:40px;font-weight:800;color:#F4EFE4;white-space:nowrap"><b style="width:66px;height:66px;flex:none"></b>${name}</div>`);
+        return { x, w, chunk, chip, cx: 100 + col * 450 + 26 + 33, cy: 960 + row * 150 + 60 };
       });
-      N.left = el(`<div class="abs kick" style="left:100px;top:1060px;font-size:52px;color:var(--gd)">What's left?</div>`);
-      // 4 the phone does the maths
+      N.firstTxt = el(`<div class="center kick" style="top:1310px;font-size:66px;color:#F4EFE4">${words('All take their cut first.')}</div>`);
+      N.q = el(`<div class="abs big" style="left:${100 + keep - 60}px;top:680px;width:120px;height:120px;margin:0;border-radius:50%;background:#E9B949;color:#1C1B17;font-size:80px;display:flex;align-items:center;justify-content:center">?</div>`);
+      N.whiteWipe = dot(100, C.white, 100 + keep, 740);
+      // ---------- S3 the form (white, glass, cursor) ----------
+      N.orbs3 = orbs([[C.green, 520, 300, 700], [C.gold, 460, 820, 1050], [C.terra, 380, 240, 1380], [C.sage, 420, 860, 560]]);
+      N.tell = el(`<div class="center kick" style="top:330px;font-size:74px">${words('Type your gross pay.')}</div>`);
+      N.card = el(`<div class="ui glass" style="left:110px;top:520px;width:860px;height:720px"></div>`);
+      el(`<div class="abs" style="left:54px;top:46px;font-size:46px;font-weight:800;color:#1C1B17">💼 Your pay</div>`, N.card);
+      el(`<div class="flab" style="top:150px">Gross salary per month</div>`, N.card);
+      N.f1 = el(`<div class="fld" style="top:196px"><span style="color:#8A948C;margin-right:14px">KES</span><span class="tx"></span><span class="caret" style="width:4px;height:52px;background:#26813E;margin-left:3px;opacity:0"></span></div>`, N.card);
+      el(`<div class="flab" style="top:340px">Kibeti takes off</div>`, N.card);
+      N.opts = el(`<div class="abs" style="left:50px;top:386px;white-space:nowrap">${['PAYE', 'NSSF', 'SHIF', 'Housing'].map(o => `<span class="opt">${o}</span>`).join('')}</div>`, N.card);
+      N.btn = el(`<div class="abs" style="left:50px;top:540px;width:760px;height:130px;border-radius:999px;background:#26813E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800">Work out my take-home</div>`, N.card);
       ph = phone(); await ph.load('s4_onboard');
-      N.cap1 = el(`<div class="center kick" style="top:300px;font-size:72px">${words('Gross pay in.')}</div>`);
-      N.cap2 = el(`<div class="center kick" style="top:395px;font-size:72px;color:var(--g)">${words('Real pay out.')}</div>`);
-      N.ring = el(`<div class="abs" style="border:6px solid var(--gold);border-radius:22px;box-sizing:border-box"></div>`);
-      // 5 the reveal
-      N.rv = el(`<div class="center" style="top:700px"><span style="position:relative;display:inline-block;padding:0 30px">
-        <i class="marker" style="left:0;top:40px;width:100%;height:140px"></i><span class="big" id="rvn" style="font-size:128px">KES 80,000</span></span></div>`);
-      N.rvs = el(`<div class="center serif" style="top:920px;font-size:84px;color:var(--g);font-style:italic">your real take-home</div>`);
-      N.ticks = CUT.map(([n]) => el(`<div class="chip on" style="font-size:30px;padding:12px 24px 12px 12px"><b style="width:40px;height:40px;font-size:22px">✓</b>${n}</div>`));
-      N.work = el(`<div class="center kick" style="top:1330px;font-size:52px;color:var(--ink)">${words("Now you know what you're working with.")}</div>`);
-      N.sparks = [[160, 640, 1], [880, 620, .8], [930, 900, .6], [120, 960, .7]].map(([x, y, s]) => el(`<svg class="spark" viewBox="0 0 60 60" style="left:${x}px;top:${y}px;width:${60 * s}px;height:${60 * s}px"><path d="M30 2 L35 25 L58 30 L35 35 L30 58 L25 35 L2 30 L25 25Z" fill="#E9B949"/></svg>`));
-      endc = endCard();
+      cur = cursor();
+      // ---------- S4 the reveal (deep green) ----------
+      N.orbs4 = orbs([[C.green, 620, 200, 1100], [C.gold, 380, 900, 1250], ['#2E6B47', 500, 820, 700]], .7);
+      N.real = el(`<div class="center serif" style="top:440px;font-size:86px;font-style:italic;color:#E9B949">${words('your real take-home')}</div>`);
+      N.pane = el(`<div class="abs glass dark" style="left:110px;top:600px;width:860px;height:420px;border-radius:56px"></div>`);
+      N.kes4 = el(`<div class="center kick" style="top:640px;font-size:56px;letter-spacing:6px;color:#A9BFA0">KES</div>`);
+      N.box4 = el(`<div class="center" style="top:720px"></div>`);
+      N.n4 = odometer(N.box4, '00,000', 'big', 'font-size:220px;color:#F4EFE4;letter-spacing:-4px');
+      N.stack = el(`<div class="abs" style="left:100px;top:1090px;width:880px;height:70px;border-radius:35px;background:rgba(244,239,228,.12);overflow:hidden"></div>`);
+      N.sg = el(`<div class="abs" style="left:0;top:0;height:70px;width:0;background:#7FC08F;border-radius:35px 0 0 35px"></div>`, N.stack);
+      N.st = el(`<div class="abs" style="top:0;height:70px;width:0;background:#C9573C"></div>`, N.stack);
+      N.stL = el(`<div class="abs" style="left:100px;top:1180px;width:880px;display:flex;justify-content:space-between;font-size:30px;font-weight:700;color:#A9BFA0"><span>Take-home · 72%</span><span style="color:#E8A08C">PAYE · NSSF · SHIF · Levy</span></div>`);
+      N.know = el(`<div class="center kick" style="top:1330px;font-size:60px;line-height:1.2;color:#F4EFE4;padding:0 80px;box-sizing:border-box">${words('Now you know what you\'re really working with.')}</div>`);
+      N.sparks = [[190, 600, 1], [890, 580, .8], [930, 960, .6], [140, 990, .7]].map(([x, y, s]) => el(`<svg class="spark" viewBox="0 0 60 60" style="left:${x}px;top:${y}px;width:${70 * s}px;height:${70 * s}px"><path d="M30 2 L35 25 L58 30 L35 35 L30 58 L25 35 L2 30 L25 25Z" fill="#E9B949"/></svg>`));
+      N.greenWipe = dot(100, C.green, 540, 830);
+      N.bloom = dot(40, C.deep, 0, 0);
+      // ---------- S5 end card ----------
+      END = storeEnd();
 
-      // recording time <- video time, keyed to the voice ("Type your gross pay ... works out ... take-home")
-      const tap = l => ph.events().find(e => e.k === 'tap' && e.label === l).t;
-      st = timemap([[10.6, 3.8], [W(3, 2) - .1, tap('#kj-qw-hs') - .02], [W(3, 5), 5.5], [W(3, 5) + .15, tap('#kj-qw-hh') - .02], [W(3, 8) - .35, 7.45],
-                    [W(3, 8) - .05, tap('#kj-qw-go')], [W(3, 11), 9.35], [15.7, 9.6]]);
-      N.taps = ph.events().filter(e => e.k === 'tap' && e.t > 4 && e.t < 9).map(e => ({ ...e, T: st.inv(e.t) }));
-      N.types = ph.events().filter(e => e.k === 'type' && e.t > 4 && e.t < 8).map(e => ({ T0: st.inv(e.t), T1: st.inv(ph.events().find(x => x.k === 'typed' && x.t > e.t).t), n: e.n }));
+      // where the app shows "KES 57,877" (zoom-through target): the phone rests at (540, 1000) x1.3; the figure sits at 79 % x 29.5 % of the app screen
+      const PX = 540, PY = 1000, PS = 1.3;
+      N.zx = PX + PS * (13 + .82 * 390 - 208); N.zy = PY + PS * (13 + 44 + .295 * 800 - 435);
 
-      // timing anchors (snapped to the music where there is room)
-      wipeT = snap(21.3, .35); T0 = wipeT; T = wipeT + .45;
-      N.biteT = [W(2, 0), W(2, 2), W(2, 3), W(2, 6)].map(t => t - .05);
-      N.revT = W(4, 0) - .05;
-      // camera: [start, dur, x, y, scale, rot]
-      const rowY = 900;   // where the take-home row sits on screen (phone at 540,1080 x1.2; row ~236 px into the app)
-      scene.cam = [[0, 2.2, 0, -20, 1.07, -1.2], [snap(2.2), .8, 0, -100, .95, 1.4], [snap(4.6), .9, 0, 20, .97, -.8], [5.6, 4.8, -10, 0, 1.04, .6],
-        [snap(10.5), .9, 0, -30, 1.0, 1.5], [11.6, 2.6, 0, -40, 1.08, -1], [snap(14.0), .9, 0, (960 - rowY) * 1.55, 1.55, 0],
-        [snap(N.revT - .25, .2), .5, 0, 40, 1.08, -1.5], [16.2, 4.8, 0, 0, .97, 1], [T0, 1.0, 0, 0, 1.0, 0], [T + .6, 3.5, 0, -10, 1.04, -.6]];
+      // ---------- timing ----------
+      N.t2 = B(6); N.t3 = B(14); N.t4 = B(22); N.t6 = B(32); N.ph = B(19) + .1; scene.dur = +(B(38) + .45).toFixed(2);
+      N.bite = [W(2, 0), W(2, 2), W(2, 3), W(2, 6)].map(t => t - .05);
+      N.click = [W(3, 0) - .35, W(3, 8) - .1];
+      N.type = [W(3, 2), W(3, 5)];
+      N.roll = [W(4, 0) - .05, E(4, 3)];
+      scene.cam = [[0, 2.3, 0, -10, 1.06, -1.2], [B(3) - .1, .7, 0, 30, 1.0, 1.2], [B(4), 1.5, 0, 0, 1.05, -.6],
+        [N.t2, .01, 0, 30, .97, 1.5], [N.t2 + .05, B(12) - N.t2, 0, -20, 1.04, -.8], [B(12), 1.6, 0, -50, 1.1, .8],
+        [N.t3, .01, 0, 40, .95, 1.2], [N.t3 + .05, N.ph - N.t3, 0, -10, 1.04, -.8], [N.ph + .1, .6, 0, 0, 1.0, 0], [B(20), N.t4 - B(20), 0, 0, 8, 0, N.zx, N.zy],
+        [N.t4, .01, 0, 0, .96, 1.4], [N.t4 + .05, N.roll[1] - N.t4, 0, -10, 1.06, -.8], [N.roll[1], .5, 0, 20, 1.1, .6], [N.roll[1] + .5, N.t6 - N.roll[1] - .5, 0, -30, 1.02, -.4],
+        [N.t6, 3.7, 0, -10, 1.05, -.6]];
 
-      // sound
-      VS.forEach((t, i) => cue(t, 'vo' + i, 0));
-      cue(.3, 'whoosh_soft', -6);
-      for (let k = 0; k < 9; k++) cue(.45 + k * .09, 'tick', -13 + k * .5);
-      cue(1.3, 'pop_hi', -3); cue(W(0, 2) - .05, 'pop', -6);
-      cue(2.2, 'whoosh', -6); cue(W(1, 0) + .1, 'pop', -6); cue(W(1, 5), 'thud', -5);
-      cue(4.55, 'whoosh_up', -5);
-      N.biteT.forEach((t, i) => { cue(t, 'pop', -5); cue(t + .18, 'thud', -9 - i); });
-      cue(W(2, 9), 'marker', -8);
-      cue(10.5, 'whoosh', -5); cue(10.75, 'whoosh_up', -5);
-      N.taps.forEach(e => cue(e.T, 'tap', -3));
-      N.types.forEach(e => { for (let k = 0; k < e.n; k++) cue(e.T0 + (e.T1 - e.T0) * k / Math.max(1, e.n - 1), 'key', -10); });
-      cue(W(3, 2), 'pop', -8); cue(W(3, 11), 'pop_hi', -7);
-      cue(snap(14.0) + .1, 'whoosh_soft', -7); cue(14.5, 'marker', -8);
-      cue(N.revT - .3, 'whoosh_big', -6); for (let k = 0; k < 10; k++) cue(N.revT + k * .08, 'tick', -12 + k * .4); cue(N.revT + .85, 'chaching', -2);
-      N.ticks.forEach((_, i) => cue(W(4, 2) - .2 + i * .14, 'note' + i, -8));
-      endc.cues(cue, T0, T);
-      await ph.frame(3.8);
+      // ---------- sound ----------
+      cue(.12, 'whoosh_soft', -8); cue(.25, 'pop', -9);
+      for (let k = 0; k < 10; k++) cue(W(0, 0) - .02 + k * .06, 'tick', -16 + k * .4); cue(E(0, 1), 'drop2', -7);
+      cue(W(0, 2) - .04, 'pop2', -10); cue(W(0, 3) - .04, 'pop_hi', -8);
+      cue(B(3) - .2, 'whoosh', -6); ws(N.k1).forEach((_, i) => cue(W(1, i) - .03, 'tick', -13));
+      cue(W(1, 1) - .02, 'boom', -11); cue(W(1, 1), 'drop', -7);
+      cue(W(1, 3) - .1, 'whoosh_up', -7, .2); for (let k = 0; k < 10; k++) cue(W(1, 3) + .1 + k * .1, 'key', -16, .2);
+      cue(N.t2 - .4, 'whoosh', -4); cue(N.t2 - .03, 'whoosh_up_rev', -9); dip(N.t2 - .3, .3); cue(N.t2, 'boom', -13);
+      cue(N.t2 + .1, 'swish', -8, -.4);
+      N.bite.forEach((t, i) => { cue(t - .12, 'whoosh_low', -8, (i % 2 ? .3 : -.3)); cue(t, ['pop', 'pop2', 'pop_q2', 'pop'][i], -6, (i % 2 ? .3 : -.3)); cue(t + .32, ['drop', 'drop2', 'drop3', 'drop'][i], -7, (i % 2 ? .3 : -.3)); });
+      ws(N.firstTxt).forEach((_, i) => cue(W(2, 8 + i) - .03, 'tick', -13));
+      cue(W(2, 12) + .02, 'boom', -9); cue(W(2, 12) - .08, 'pop_hi', -6);
+      cue(N.t3 - .45, 'whoosh_up', -5); cue(N.t3, 'whoosh_big_rev', -8); dip(N.t3 - .5, .45); cue(N.t3 + .02, 'boom', -12);
+      ws(N.tell).forEach((_, i) => cue(W(3, i) - .04, 'pop2', -12));
+      N.click.forEach((t, i) => cue(t, 'click', -2, [-.1, .1][i]));
+      for (let k = 0; k < 6; k++) cue(N.type[0] + (N.type[1] - N.type[0]) * k / 5, 'key', -9);
+      [0, 1, 2, 3].forEach(i => cue(N.click[1] + .25 + i * .13, 'tick', -10, -.4 + i * .27)); cue(W(3, 11), 'ding', -5);
+      cue(N.ph + .1, 'whoosh', -5, .3); cue(B(20) - .05, 'whoosh_up', -5); cue(N.t4, 'whoosh_big_rev', -7); dip(B(20) + .2, .5); cue(N.t4 - .02, 'boom', -10);
+      for (let k = 0; k < 18; k++) cue(N.roll[0] + k * (N.roll[1] - N.roll[0]) / 18, 'tick', -17 + k * .3);
+      cue(N.roll[1] + .02, 'chaching', -4); cue(N.roll[1] + .05, 'boom', -11);
+      ws(N.know).forEach((_, i) => i % 2 || cue(W(4, 4 + i) - .03, 'tick', -14));
+      cue(N.t6 - .4, 'whoosh_up', -5); dip(N.t6 - .4, .3);
+      END.cues(cue, N.t6);
+      ph.place(PX, PY, PS); await ph.frame(9.6);
     },
+
     render: async t => {
       const b = beat(t);
-      N.label.style.opacity = P(t, .1, .5) * (1 - P(t, T0 - .1, .3));
-      N.label.style.transform = `translateX(-50%) scale(${1 + b * .04})`;
-      // 1 hook
-      const out1 = eio(P(t, 2.15, .45));
-      show(N.num, t < 4.8);
-      const kc = eo(P(t, .4, .95)); N.num.textContent = money(80000 * kc);
-      N.num.style.opacity = P(t, .35, .15);
-      const ns = lerp(1, .62, out1);
-      N.num.style.transform = `translateY(${(1 - eo(P(t, .35, .4))) * 60 - out1 * 320}px) scale(${ns * (1 + .06 * Math.sin(Math.PI * P(t, 1.3, .35)))})`;
-      N.num.style.color = t > W(1, 5) ? 'var(--terra)' : '';
-      N.num.style.textDecoration = t > W(1, 5) + .1 ? 'line-through' : 'none';
-      [...N.mo.querySelectorAll('.w')].forEach((n, i) => rise(n, t, W(0, 2 + i) - .1, .45, 2.15)); show(N.mo, t < 2.8);
-      // 2 account card with scrambling digits
-      const kin2 = spring(P(t, W(1, 0), .8)), out2 = eio(P(t, 4.45, .4));
-      show(N.acct, t > 2.2 && t < 5); show(N.neq, t > 2.2 && t < 5);
-      N.acct.style.transform = `translateY(${(1 - kin2) * 700 + out2 * 900}px) rotate(${(1 - kin2) * 6 + Math.sin(t * 1.4) * .8}deg)`;
-      const scr = N.acct.querySelector('#scr'); const r = n => Math.floor((Math.sin(t * 37 + n * 13) * .5 + .5) * 10);
-      scr.textContent = t > W(1, 2) ? `KES ${r(1)}${r(2)},${r(3)}${r(4)}${r(5)}` : 'KES ??,???';
-      scr.style.color = t > W(1, 2) ? 'var(--terra)' : '';
-      const kq = back(P(t, W(1, 5), .45), 2.5); N.neq.style.transform = `scale(${kq * (1 - out2)}) rotate(${(1 - kq) * -40}deg)`;
-      // 3 the bar loses four bites
-      const kb = eo(P(t, 4.6, .6)), out3 = eio(P(t, 10.4, .5));
-      [N.bar, N.barL, N.barT, N.left].forEach(n => show(n, t > 4.5 && t < 11));
-      N.bar.style.transform = `scaleX(${kb})`; N.bar.style.transformOrigin = '0 50%';
-      [N.bar, N.barL, N.barT, N.left].forEach(n => n.style.marginTop = -out3 * 1200 + 'px');
-      N.barT.style.opacity = N.barL.style.opacity = P(t, 4.8, .3);
-      N.bites.forEach((bt, i) => {
-        const k = P(t, N.biteT[i], .6), on = t > 4.5 && t < 11;
-        show(bt.seg, on && kb > .99); show(bt.tag, on && t > N.biteT[i] - .1);
-        // the segment flushes red when its name is said, then flies off the end of the bar
-        bt.seg.style.opacity = k > 0 ? 1 : 0;
-        bt.seg.style.transform = `translate(${eio(P(t, N.biteT[i] + .25, .55)) * 320}px, ${eio(P(t, N.biteT[i] + .25, .55)) * (120 + i * 60) - out3 * 1200}px) rotate(${eio(P(t, N.biteT[i] + .25, .55)) * (25 + i * 10)}deg)`;
-        bt.seg.style.opacity = k > 0 ? 1 - P(t, N.biteT[i] + .6, .3) : 0;
-        const kt = back(P(t, N.biteT[i] - .1, .5), 2);
-        css(bt.tag, { left: Math.min(860, bt.x + bt.w / 2) - 90 + 'px', top: 640 - i * 0 + 'px' });
-        bt.tag.style.left = [580, 430, 260, 100][i] + 'px'; bt.tag.style.top = (1180 + [0, 110, 0, 110][i]) + 'px';
-        bt.tag.classList.add('hot');
-        bt.tag.style.background = 'var(--terra)'; bt.tag.style.color = '#fff';
-        bt.tag.style.opacity = clamp(kt * 2);
-        bt.tag.style.transform = `scale(${kt}) translateY(${-out3 * 1200}px) ${float(t, i, 6)}`;
-      });
-      // the bar's right edge follows the bites
-      let gone = 0; N.bites.forEach((bt, i) => { if (t > N.biteT[i] + .25) gone += bt.w * eio(P(t, N.biteT[i] + .25, .4)); });
-      N.bar.style.width = (880 - gone) + 'px';
-      const kl = back(P(t, W(2, 9), .5), 2); N.left.style.opacity = clamp(kl * 2); N.left.style.transform = `scale(${kl})`; N.left.style.transformOrigin = '0 50%';
-      // 4 phone
-      const kin = spring(P(t, 10.55, 1.0)), outp = eio(P(t, N.revT - .3, .6));
-      show(ph.n, t > 10.4 && t < N.revT + .4);
-      ph.place(540 - outp * 900, lerp(2600, 1080, kin) + outp * 300, lerp(1.4, 1.2, kin), lerp(6, 0, kin) - outp * 25 + Math.sin(t * .9) * .8);
-      if (t > 10.4 && t < N.revT + .4) await ph.frame(st(t));
-      let tk = 0, tx = 0, ty = 0; for (const e of N.taps) { const k = (t - e.T) / .5; if (k >= 0 && k < 1) { tk = k; tx = e.x; ty = e.y; } }
-      ph.tap(tk, tx, ty);
-      show(N.cap1, t > 10.8 && t < N.revT); show(N.cap2, t > 10.8 && t < N.revT);
-      [...N.cap1.querySelectorAll('.w')].forEach((n, i) => rise(n, t, W(3, 0) + i * .12, .45, N.revT - .4));
-      [...N.cap2.querySelectorAll('.w')].forEach((n, i) => rise(n, t, W(3, 11) - .1 + i * .12, .45, N.revT - .4));
-      // gold ring around the take-home row on the phone
-      const kr = P(t, 14.3, .5); show(N.ring, kr > 0 && t < N.revT);
-      css(N.ring, { left: (540 - 195 * 1.2) + 'px', top: (1080 - 435 * 1.2 + (13 + 44 + 212) * 1.2) + 'px', width: 390 * 1.2 + 'px', height: 60 * 1.2 + 'px' });
-      N.ring.style.opacity = clamp(kr * 2) * (1 - P(t, N.revT - .3, .3)); N.ring.style.transform = `scale(${lerp(1.3, 1, eo(kr))})`;
-      // 5 reveal: counts down from 80,000 to 57,877
-      const kv = P(t, N.revT, .9), rv = N.rv.querySelector('#rvn');
-      show(N.rv, t > N.revT - .1 && t < T0 + .8); show(N.rvs, t > N.revT && t < T0 + .8);
-      rv.textContent = money(lerp(80000, 57877, eo(kv)));
-      rv.style.color = kv >= 1 ? 'var(--gd)' : 'var(--ink)';
-      const land = P(t, N.revT + .85, .5);
-      N.rv.style.transform = `scale(${back(P(t, N.revT - .1, .5), 1.8) * (1 + .1 * Math.sin(Math.PI * land) * (1 - land)) * (1 + b * .03)})`;
-      N.rv.querySelector('.marker').style.transform = `scaleX(${eio(P(t, N.revT + .85, .4))})`;
-      pop(N.rvs, t, N.revT + .6, .5);
-      N.ticks.forEach((c, i) => { show(c, t > W(4, 2) - .3 && t < T0 + .8); pop(c, t, W(4, 2) - .2 + i * .14, .45);
-        c.style.left = [70, 270, 470, 670][i] + 'px'; c.style.top = 1120 + 'px'; c.style.transform += ' ' + float(t, i + 3, 5); });
-      [...N.work.querySelectorAll('.w')].forEach((n, i) => rise(n, t, W(4, 2) + i * .13, .45)); show(N.work, t > W(4, 2) - .2 && t < T0 + .8);
-      N.sparks.forEach((s, i) => { const k = P(t, N.revT + .85 + i * .07, .7); show(s, k > 0 && k < 1); s.style.opacity = Math.sin(Math.PI * k); s.style.transform = `scale(${.3 + back(k) * .9}) rotate(${k * 120}deg)`; });
-      // 6 end card, the green wipe growing from the take-home number
-      endc.render(t, T0, T, 540, 790);
+      field(t < N.t2 ? C.cream : t < N.t3 ? C.terra : t < N.t4 ? C.white : t < N.t6 ? C.deep : C.green, t < N.t2 || (t >= N.t3 && t < N.t4));
+
+      // ===== S1 hook =====
+      const s1 = t < N.t2;
+      [N.k1, N.slip, N.neq, N.acct, N.terraWipe].forEach(n => show(n, s1));
+      if (s1) {
+        const ks = spring(P(t, .02, .8)), up = eio(P(t, B(3) - .15, .7));
+        N.slip.style.transform = `translateY(${(1 - ks) * 700 - up * 120}px) rotate(${(1 - ks) * 8 + up * -2 + Math.sin(t * .9) * .4}deg) scale(${lerp(.9, 1, ks) * (1 - up * .2)})`;
+        N.n1.set(80000 * eio(P(t, W(0, 0) - .05, E(0, 1) - W(0, 0) + .1)));
+        ws(N.mo).forEach((n, i) => rise(n, t, W(0, 2 + i) - .08, .4));
+        ws(N.k1).forEach((n, i) => { rise(n, t, W(1, i) - .08, .4); n.style.color = i === 1 ? C.terra : ''; });
+        const kq = back(P(t, W(1, 1) - .05, .45), 2.4); N.neq.style.opacity = clamp(kq * 3); N.neq.style.transform = `scale(${kq}) rotate(${(1 - kq) * -40 + Math.sin(t * 3) * 3}deg)`;
+        const ka = spring(P(t, W(1, 3) - .1, .8)); N.acct.style.opacity = clamp(ka * 3);
+        N.acct.style.transform = `translateY(${(1 - ka) * 500}px) rotate(${(1 - ka) * -6 + Math.sin(t * .8 + 1) * .4}deg)`;
+        const f = Math.floor(t * 16), r = k => ((f * 7919 + k * 104729) % 10);
+        N.scr.textContent = t < W(1, 3) ? 'KES ??,???' : `KES ${r(1)}${r(2)},${r(3)}${r(4)}${r(5)}`;
+        const ko = eio(P(t, N.t2 - .45, .42)); [N.k1].forEach(n => n.style.transform = `translateY(${-ko * 900}px) rotate(${-ko * 10}deg)`);
+        const kw = eio(P(t, N.t2 - .45, .45)); N.terraWipe.style.transform = `scale(${kw * 45})`; N.terraWipe.style.opacity = kw > 0 ? 1 : 0;
+      }
+
+      // ===== S2 the cuts =====
+      const s2 = t >= N.t2 && t < N.t3 + .05;
+      [N.gp, N.bar, N.barL, N.firstTxt, N.q, N.whiteWipe, ...N.cuts.map(c => c.chunk), ...N.cuts.map(c => c.chip)].forEach(n => show(n, s2));
+      if (s2) {
+        ws(N.gp).forEach((n, i) => rise(n, t, N.t2 + .05 + i * .08, .4));
+        const kb = eio(P(t, N.t2, .5)), shake = t > W(2, 8) && t < E(2, 12) ? Math.sin(t * 60) * 3 * (1 - P(t, W(2, 8), 1.4)) : 0;
+        N.bar.style.transform = `scaleX(${kb}) translateX(${shake}px)`; N.barL.style.opacity = P(t, N.t2 + .3, .3); N.barL.style.transform = `translateX(${shake}px)`;
+        N.cuts.forEach((c, i) => {
+          const tb = N.bite[i], kc = P(t, tb + .05, .55), e = eio(kc), appear = P(t, N.t2 + .15 + (3 - i) * .06, .3);
+          // the chunk is bitten off the bar and flies into its chip, becoming the chip's dot
+          const x0 = c.x, y0 = 640, x1 = c.cx - 33, y1 = c.cy - 33;
+          css(c.chunk, { left: lerp(x0, x1, e) + shake + 'px', top: lerp(y0, y1, e) - Math.sin(Math.PI * e) * 160 + 'px', width: lerp(c.w, 66, e) + 'px', height: lerp(200, 66, e) + 'px',
+            borderRadius: e > 0 ? lerp(0, 33, e) + 'px' : (i === 0 ? '0 32px 32px 0' : '0'), background: t > tb ? C.gold : C.cream, borderLeftWidth: e > 0 ? '0' : '4px' });
+          c.chunk.style.transform = `scaleX(${i === 0 ? 1 : 1}) rotate(${Math.sin(Math.PI * e) * 30}deg)`; c.chunk.style.opacity = t < N.t2 + .15 ? 0 : appear;
+          const kp = back(P(t, tb - .05, .45), 1.8), jig = t > W(2, 8 + i) ? Math.sin((t - W(2, 8 + i)) * 18) * 6 * (1 - P(t, W(2, 8 + i), .6)) : 0;
+          c.chip.style.opacity = clamp(kp * 3); c.chip.style.transform = `translateY(${(1 - kp) * -220 + jig}px) rotate(${(1 - kp) * (i % 2 ? 8 : -8)}deg)`;
+        });
+        ws(N.firstTxt).forEach((n, i) => rise(n, t, W(2, 8 + i) - .08, .35));
+        const kq = back(P(t, W(2, 12) - .1, .45), 2.6); N.q.style.opacity = clamp(kq * 3); N.q.style.transform = `scale(${kq * (1 + b * .12)}) rotate(${(1 - kq) * 90}deg)`;
+        const kw = eio(P(t, N.t3 - .38, .38)); N.whiteWipe.style.transform = `scale(${kw * 50})`; N.whiteWipe.style.opacity = kw > 0 ? 1 : 0;
+      }
+
+      // ===== S3 the form =====
+      const s3 = t >= N.t3 && t < N.t4 + .02, cardOut = N.ph + .05;
+      [N.tell, N.card].forEach(n => show(n, s3 && t < cardOut + .7));
+      N.orbs3.drift(t, s3 && t < cardOut + .9); N.orbs4.drift(t, t >= N.t4 && t < N.t6 + .02); show(cur, s3 && t < cardOut + .3);
+      if (s3) {
+        ws(N.tell).forEach((n, i) => rise(n, t, W(3, i) - .08, .4, cardOut));
+        const kc = spring(P(t, N.t3, .8)), out = eio(P(t, cardOut, .55));
+        N.card.style.transform = `translateY(${(1 - kc) * 500 + out * 120}px) scale(${lerp(.86, 1, kc) * (1 - out * .7)}) rotate(${(1 - kc) * 4 + Math.sin(t * .8) * .4}deg)`;
+        N.card.style.opacity = 1 - P(t, cardOut + .3, .3);
+        const [a, b2] = N.type, k = clamp((t - a) / (b2 - a)), txt = '80,000';
+        N.f1.querySelector('.tx').textContent = txt.slice(0, Math.round(k * txt.length));
+        N.f1.querySelector('.caret').style.opacity = t > a - .3 && t < b2 + .5 && Math.sin(t * 14) > -.3 ? 1 : 0; N.f1.classList.toggle('on', t > N.click[0] && t < N.click[1]);
+        [...N.opts.children].forEach((o, i) => o.classList.toggle('on', t > N.click[1] + .25 + i * .13));
+        const kb = P(t, N.click[1], .35); N.btn.style.transform = `scale(${1 - .06 * Math.sin(Math.PI * kb)})`;
+        N.btn.innerHTML = t > W(3, 11) ? '✓&nbsp; KES 57,877 a month' : t > N.click[1] + .1 ? 'Working it out…' : 'Work out my take-home';
+        N.btn.style.background = t > W(3, 11) ? '#174A2D' : '#26813E';
+        const X = 110, Y = 520;
+        cur.go(t, [[N.t3, 1000, 1800], [N.t3 + .5, 1000, 1800], [N.click[0] - .1, X + 460, Y + 250], [N.type[1] + .2, X + 500, Y + 300], [N.click[1] - .2, X + 560, Y + 610], [N.click[1] + .5, X + 600, Y + 640], [cardOut + .3, 1150, 1500]], N.click);
+      }
+      // the real app result rises, then the camera dives into "KES 57,877"
+      const sp = t > N.ph - .05 && t < N.t4 + .02; show(ph.n, sp);
+      const kbl = P(t, B(20) + .3, N.t4 - B(20) - .32); show(N.bloom, sp && kbl > 0); css(N.bloom, { left: N.zx + 'px', top: N.zy + 'px' }); N.bloom.style.transform = `scale(${Math.pow(eio(kbl), 1.5) * 12})`;
+      if (sp) { const k = spring(P(t, N.ph, .9)); ph.place(540, lerp(2500, 1000, k), 1.3, lerp(12, 0, k) * (1 - P(t, B(20), .3))); ph.tap(0, 0, 0); }
+
+      // ===== S4 the reveal =====
+      const s4 = t >= N.t4 && t < N.t6 + .05;
+      [N.real, N.pane, N.kes4, N.box4, N.stack, N.stL, N.know, N.greenWipe, ...N.sparks].forEach(n => show(n, s4));
+      if (s4) {
+        ws(N.real).forEach((n, i) => rise(n, t, N.t4 + .15 + i * .1, .45));
+        const kn = spring(P(t, N.t4, .7));
+        [N.pane, N.kes4, N.box4].forEach(n => { n.style.opacity = clamp(kn * 2); n.style.transform = `translateY(${(1 - kn) * 120}px) scale(${lerp(1.3, 1, kn) * (1 + b * .015)})`; });
+        const [r0, r1] = N.roll; N.n4.set(57877 * eo(P(t, r0, r1 - r0)));
+        const land = P(t, r1, .5); N.box4.style.transform += ` scale(${1 + .1 * Math.sin(Math.PI * land) * (1 - land)})`; N.n4.style.color = t > r1 ? C.gold : C.cream;
+        N.sparks.forEach((s, i) => { const k = P(t, r1 + i * .06, .8); show(s, s4 && k > 0 && k < 1); s.style.transform = `scale(${Math.sin(Math.PI * k) * 1.4}) rotate(${k * 120}deg)`; });
+        const kg = eio(P(t, r1 - .2, .7)), kt = eio(P(t, r1 + .2, .5));
+        N.sg.style.width = kg * 636 + 'px'; N.st.style.left = 636 + 'px'; N.st.style.width = kt * 244 + 'px';
+        N.stack.style.opacity = P(t, r0, .4); N.stL.style.opacity = P(t, r1 + .3, .4); N.stL.style.transform = `translateY(${(1 - eo(P(t, r1 + .3, .4))) * 20}px)`;
+        ws(N.know).forEach((n, i) => rise(n, t, W(4, 4 + i) - .08, .35));
+        const kw = eio(P(t, N.t6 - .45, .45)); N.greenWipe.style.transform = `scale(${kw * 50})`; N.greenWipe.style.opacity = kw > 0 ? 1 : 0;
+      }
+
+      // ===== S5 end card =====
+      END.render(t, N.t6);
       return true;
     },
   }));
