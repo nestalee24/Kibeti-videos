@@ -50,6 +50,7 @@
       s = s * Math.pow(S / s, k); r = lerp(r, R, k);
       x = lerp(qx, 540, k) - 540 - s * (fx - 540); y = lerp(qy, 960, k) - 960 - s * (fy - 960);
     }
+    if (window.SCENE && window.SCENE.still) return { x, y, s, r };   // v3: the camera only moves when the scene asks it to
     const calm = 1 / Math.max(1, s * s * .5);
     x += (Math.sin(t * .53) * 16 + Math.sin(t * 1.31 + 1) * 5) * calm;  y += (Math.cos(t * .41) * 14 + Math.sin(t * 1.17) * 4) * calm;
     r += Math.sin(t * .37 + .5) * .55 * calm;
@@ -231,5 +232,5 @@
 
   window.PROMO = { orbs, storeEnd, $s, $w, clamp, lerp, P, eo, eio, back, spring, el, css, show, pop, bg, phone, money, beat, nextBeat, snap, grid, voPlace, field, odometer, cursor, vo, timemap, camera, words, rise, float, label, endCard,
     scene: def => { window.SCENE = def; window.compReady = (async () => { await document.fonts.ready; if (def.init) await def.init(); return true; })(); } };
-  window.renderFrame = async t => { const c = camera(t); bg(t, c); await window.SCENE.render(t); applyCam(c); return true; };
+  window.renderFrame = async t => { const c = camera(t); if (window.SCENE.still) { blobs.forEach(b => b.n.style.display = 'none'); document.getElementById('grain').style.display = 'none'; } else bg(t, c); await window.SCENE.render(t); applyCam(c); return true; };
 })();
