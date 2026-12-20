@@ -1,0 +1,13 @@
+{
+  "id": "01_goals_v3",
+  "feature": "Savings goals (v3, plain English)",
+  "voice": "F",
+  "vo": [
+    {"text": "School fees. A hundred and twenty thousand shillings, by next year."},
+    {"text": "Tell Kibeti what you're saving for, how much, and by when."},
+    {"text": "It works out the rest. About eight thousand seven hundred a month. Two thousand a week. Or just two hundred and eighty-eight shillings a day."},
+    {"text": "That's it. Add as you go, and watch it grow."},
+    {"text": "Until one day... goal funded!"},
+    {"text": "School fees, sorted. Download Kibeti now."}
+  ]
+}

@@ -201,6 +201,18 @@ module.exports = {
       await a.tap({ sel: '#kbAskYes' }, { after: 2500 }); await a.scroll(300, 1300); await a.wait(1500);
     },
   },
+  // Promo 01: top up School Fees (20,000 / 120,000) with 100,000 → "Goal Funded!" celebration card.
+  s6_goalfunded: {
+    from: 'a6g', prep: async page => { await home(page); await go(page, 'money'); },
+    run: async a => {
+      await a.tap('My Savings', { after: 1800 });
+      await a.wait(600);
+      await a.tap({ sel: 'button', text: '+ Add', nth: 1 }, { after: 1000 });
+      await a.type(sheetInputs, '100000', { after: 500 });
+      a.mark('funded');
+      await a.tap({ sel: '#kbAskYes' }, { after: 5500 });
+    },
+  },
   s6_shop: {
     from: 'a6g', prep: async page => { await home(page); await go(page, 'money'); },
     run: async a => {
