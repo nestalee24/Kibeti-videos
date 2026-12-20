@@ -285,6 +285,64 @@ module.exports = {
       await to('Food & Groceries', 300, 2000, -1); a.mark('rows'); await a.wait(3200);
     },
   },
+  s7_bills: {
+    from: 'a5', prep: async page => {
+      await home(page);
+      await page.evaluate(async () => { localStorage.setItem('kibeti_recurring_bills', '[]'); if (window.storage) await window.storage.set('kibeti_recurring_bills', '[]', false).catch(() => {}); try { _bills = []; } catch (e) {} });
+      await page.waitForTimeout(500);
+      await home(page);
+      await page.evaluate(() => switchTab('expenses')); await page.waitForTimeout(700);
+      await page.evaluate(() => switchExpTab('autobudget')); await page.waitForTimeout(900);
+      await page.evaluate(() => document.querySelector('.ab-age-btn[data-ai="1"]').click()); await page.waitForTimeout(400);
+      await page.locator('button').filter({ visible: true }).filter({ hasText: 'Use this and build my budget' }).first().click(); await page.waitForTimeout(1500);
+      await page.evaluate(() => _abApply()); await page.waitForTimeout(1500);
+      await page.locator('#abBtnApply').click(); await page.waitForTimeout(6000);
+      await page.evaluate(() => switchTab('expenses')); await page.waitForTimeout(700);
+      await page.evaluate(() => switchExpTab('bills')); await page.waitForTimeout(1500);
+      await page.evaluate(() => document.querySelectorAll('.screen.active .screen-body').forEach(b => b.scrollTop = 0)); await page.waitForTimeout(600);
+    },
+    run: async a => {
+      const to = async (txt, y, dur, n = 0) => {
+        const dy = await a.eval(([txt, y, n]) => { const c = [...document.querySelectorAll('.screen.active *')].filter(e => e.offsetParent && [...e.childNodes].some(x => x.nodeType === 3 && x.textContent.trim().toLowerCase().startsWith(txt.toLowerCase())));
+          const e = n < 0 ? c[c.length + n] : c[n]; return e ? Math.round(e.getBoundingClientRect().top - y) : 0; }, [txt, y, n]);
+        if (Math.abs(dy) > 4) await a.scroll(dy, dur);
+      };
+      await a.wait(800);
+      a.mark('start');
+      await a.tap({ sel: 'button', text: 'Start' }, { after: 1200 });
+      a.mark('sheet');
+      for (const b of ['Rent', 'KPLC tokens / bill', 'Wi-Fi', 'School fees', 'SHA']) await a.tap({ sel: 'button', text: b }, { after: 260, approach: .3 });
+      await a.tap({ sel: 'button', text: '5th' }, { after: 600, approach: .35 });
+      a.mark('show');
+      await a.tap({ sel: 'button', text: 'Show my answer' }, { after: 2800 });
+      a.mark('done');
+      await a.tap({ sel: 'button', text: 'Done' }, { after: 900 });
+      // the user fills in amounts and days later; set them between scenes (off camera in the edit)
+      await a.eval(async () => { const m = { 'Rent': [14000, 5], 'KPLC tokens / bill': [2500, 3], 'Wi-Fi': [2999, 12], 'School fees': [24000, 5], 'SHA': [1500, 9] };
+        _bills.forEach(b => { if (m[b.name]) { b.amount = m[b.name][0]; b.dueDay = m[b.name][1]; } }); await saveBills(); renderBillsList(); });
+      await a.wait(600);
+      a.mark('form');
+      await to('Add a bill or renewal', 300, 1300, -1); await a.wait(300);
+      await a.tap({ sel: 'button', text: 'Add a bill or renewal', nth: 0 }, { after: 900 });
+      await to('Add a bill or renewal', 150, 1100, -1); await a.wait(300);
+      await a.tap({ sel: '#billName' }, { after: 900 });
+      a.mark('picker');
+      await a.type('.pk-search', 'insurance', { focused: false, after: 900 });
+      await a.tap({ sel: '.pk-opt', text: 'Vehicle insurance (comprehensive)' }, { after: 800 });
+      await a.select('#billRecurrence', 'annually', { after: 600 });
+      await a.type('#billAmount', '36000', { after: 400 });
+      await a.type('#billDueDay', '15', { after: 600 });
+      a.mark('save');
+      await a.tap({ sel: '#billFormCard button', text: 'Save' }, { after: 2600 });
+      a.mark('offer');
+      await a.tap({ sel: 'button', text: 'Add KES 3,000 a month' }, { after: 2600 });
+      a.mark('budget');
+      await to('Bills & Renewals', 60, 1800); await a.wait(600);
+      a.mark('list'); await a.wait(2600);
+      await a.tap({ sel: 'button[title="Mark paid"]', nth: 1 }, { after: 2400 });
+      a.mark('paid'); await a.wait(1500);
+    },
+  },
   s6_shop: {
     from: 'a6g', prep: async page => { await home(page); await go(page, 'money'); },
     run: async a => {

@@ -1,0 +1,13 @@
+{
+  "id": "05_bills_v4",
+  "feature": "Bills & renewals: quick bill reminders, yearly renewals spread into the monthly budget, due dates in one list (v4, plain English)",
+  "voice": "F",
+  "vo": [
+    {"text": "Rent on the fifth. Tokens, Wi-Fi, school fees... and that insurance renewal you forgot."},
+    {"text": "Tap the bills you pay, and pick the day they're due."},
+    {"text": "Thirty seconds, and your reminders are on."},
+    {"text": "A big yearly bill? Kibeti splits it into months, and puts it in your budget."},
+    {"text": "Every due date in one place, with a heads-up before each one."},
+    {"text": "Download Kibeti now."}
+  ]
+}
