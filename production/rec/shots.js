@@ -38,6 +38,7 @@ async function go(page, tab, row, more = false) {
   if (row) { await page.locator('.screen.active button').filter({ hasText: row }).first().click(); await page.waitForTimeout(1500); }
 }
 const SMS3 = "SLC4T7XQ2M Confirmed. Ksh14,000.00 paid to JOYLAND APARTMENTS. on 3/12/26 at 9:05 AM.New M-PESA balance is Ksh31,480.00. Transaction cost, Ksh0.00.\n\nSLC5B2LP9D Confirmed. Ksh2,350.00 paid to NAIVAS SUPERMARKET. on 4/12/26 at 6:40 PM.New M-PESA balance is Ksh29,130.00. Transaction cost, Ksh0.00.\n\nSLC6C8RW1F Confirmed. Ksh1,000.00 sent to KPLC PREPAID for account 54012345678 on 5/12/26 at 11:15 AM New M-PESA balance is Ksh28,130.00. Transaction cost, Ksh0.00.\n\nAirtel Money: TID 7731942. You have paid Ksh 120.00 to SUPER METRO SACCO on 06/12/26 at 07:45. New balance is Ksh 3,480.00.\n\nKCB: Your account 1203****58 has been debited KES 1,850.00 at JAVA HOUSE on 07/12/2026 at 1:20 PM. Ref KC8812345.\n\nEquity Bank: Your account 0170****821 has been debited with KES 3,000.00 to ZURI SAVINGS on 08/12/2026. Ref EQ8812345.";
+const SHOP_ITEMS_SRC = [['6161100380016', 'Jogoo maize meal 2kg', 189], ['6161101560103', 'Fresh Fri cooking oil 1L', 385], ['6164001230011', 'Brookside milk 500ml', 65], ['6161102370015', 'Supaloaf white bread 600g', 75], ['6161107200020', 'Kabras sugar 2kg', 330], ['6161103990017', 'Ketepa tea leaves 250g', 160], ['6161104440014', 'Blue Band 500g', 265], ['6161106660011', 'Royco Mchuzi Mix 200g', 120], ['6161105550019', 'Pishori rice 2kg', 540]];
 const SMS_PAYEES = () => { const m = { 'joyland apartments': ['Home & Shelter', 'Rent / mortgage payment'], 'kplc prepaid': ['Home & Shelter', 'Electricity (KPLC tokens / bill)'], 'naivas supermarket': ['Food & Groceries', 'Unga, rice, sugar & household shopping'], 'java house': ['Food & Groceries', 'Eating out & takeaways'], 'super metro sacco': ['Transport & Mobility', 'Matatu / PSV fares'], 'zuri savings': ['Finance & Savings', 'Savings (bank account)'] }; Object.keys(m).forEach(k => kbRememberPayee(k, 'personal', m[k][0], m[k][1])); };
 const sheetInputs = 'xpath=//button[@id="kbAskYes"]/ancestor::div[count(.//input)>=1][1]//input';
 
@@ -341,6 +342,48 @@ module.exports = {
       a.mark('list'); await a.wait(2600);
       await a.tap({ sel: 'button[title="Mark paid"]', nth: 1 }, { after: 2400 });
       a.mark('paid'); await a.wait(1500);
+    },
+  },
+  s8_shop: {
+    from: 'a5', prep: async page => {
+      await home(page);
+      await page.evaluate(() => switchTab('expenses')); await page.waitForTimeout(700);
+      await page.evaluate(() => switchExpTab('autobudget')); await page.waitForTimeout(900);
+      await page.evaluate(() => document.querySelector('.ab-age-btn[data-ai="1"]').click()); await page.waitForTimeout(400);
+      await page.locator('button').filter({ visible: true }).filter({ hasText: 'Use this and build my budget' }).first().click(); await page.waitForTimeout(1500);
+      await page.evaluate(() => _abApply()); await page.waitForTimeout(1500);
+      await page.locator('#abBtnApply').click(); await page.waitForTimeout(6000);
+      // prices this shopper scanned on earlier trips (the app remembers them per shop)
+      await page.evaluate(items => { const P = {}, at = Date.now() - 864e5 * 7;
+        items.forEach(([c, n, p], i) => P[c] = { name: n, p: { Naivas: p }, at: at + i, n: 3 });
+        localStorage.setItem('kibeti_shop_prices_v1', JSON.stringify(P));
+        ['kibeti_shop_list_v1', 'kibeti_shop_basket_v1', 'kibeti_shop_lastlist_v1'].forEach(k => localStorage.removeItem(k));
+        window._kbShopScan = function () {}; }, SHOP_ITEMS_SRC);
+      await page.evaluate(() => document.getElementById('k2-tab-money').click()); await page.waitForTimeout(1200);
+      await page.evaluate(() => { const b = [...document.querySelectorAll('.screen.active button')].find(x => /Shopping list/.test(x.innerText)); const sc = b.closest('.screen-body') || document.scrollingElement; sc.scrollTop += b.getBoundingClientRect().top - 430; });
+      await page.waitForTimeout(800);
+    },
+    run: async a => {
+      await a.wait(700);
+      a.mark('open');
+      await a.tap({ sel: '.screen.active button', text: 'Shopping list' }, { after: 1300 });
+      a.mark('limit');
+      await a.tap({ sel: '#ks-amts button[data-v="2000"]' }, { after: 700 });
+      await a.tap({ sel: '.ks-main' }, { after: 1300 });
+      a.mark('basket');
+      const scan = async (code, qty) => { a.mark('scan_' + code); await a.eval(c => _kbShopFound(c), code); await a.wait(650);
+        if (qty) await a.type('#ks-a-qty', String(qty), { after: 250 });
+        await a.tap({ sel: '#ks-a-ok' }, { after: 650, approach: .3 }); };
+      for (const [c, q] of [['6161100380016'], ['6161101560103'], ['6164001230011', 2], ['6161102370015'], ['6161107200020'], ['6161104440014'], ['6161103990017'], ['6161106660011']]) await scan(c, q);
+      a.mark('heads'); await a.wait(1600);
+      await scan('6161105550019');
+      a.mark('over'); await a.wait(2200);
+      await a.tap({ sel: 'button[onclick="_kbShopQty(0,-1)"]' }, { after: 1500 });
+      a.mark('under'); await a.wait(600);
+      await a.tap({ sel: '#kb-shop button', text: 'I’ve paid' }, { after: 1300 });
+      a.mark('pay');
+      await a.tap({ sel: '#ks-p-ok' }, { after: 600 });
+      a.mark('done'); await a.wait(3200);
     },
   },
   s6_shop: {
