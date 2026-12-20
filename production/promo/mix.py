@@ -6,7 +6,11 @@ Music   : stereo, -27 LUFS under the voice and ducked a further 5 dB while it sp
           -17 LUFS in the muted cut. Cue "dip" pulls it down 7 dB for a beat before a big hit.
 SFX     : levelled per cue; a name ending in "_rev" plays the sound reversed (a riser into a hit);
           each cue can carry a pan (-1..1). SFX landing on a spoken word are pulled back 6 dB.
-Master  : light glue compression, -14 LUFS integrated, true peak limited to -1 dBTP."""
+Master  : light glue compression, -14 LUFS integrated, true peak limited to -1 dBTP.
+
+MUSIC_LUFS=<x> (env, e.g. -40.5): a quiet, steady bed instead. The music sits at <x> LUFS in the FINISHED file, with no
+ducking, in both cuts. The muted cut is the voiced mix minus the voice at the same gain (no loudness push), so the music
+and SFX play exactly as loud as they do under the voice."""
 import json, subprocess, sys, numpy as np, pyloudnorm as pyln
 from scipy.io import wavfile
 cues_p, sfx_d, vo_d, music_p, m0, mode, out = sys.argv[1:8]; m0 = float(m0)
@@ -33,7 +37,9 @@ def ramp(mask, ms): k = max(1, int(ms / 1000 * SR)); return np.convolve(mask, np
 
 t = np.arange(N) / SR
 sfx = np.zeros((N, 2)); vo = np.zeros(N); spans = []; cache = {}
-if mode == "voiced":
+import os
+BED = os.environ.get("MUSIC_LUFS"); BED = float(BED) if BED else None
+if mode == "voiced" or BED is not None:
     for c in C["cues"]:
         if c["s"].startswith("vo"):
             y = load(f"{vo_d}/line_{c['s'][2:]}.wav", af=VOICE_FX)
@@ -56,6 +62,29 @@ dip = np.zeros(N)
 for c in C["cues"]:
     if c["s"] == "dip": dip[(t > c["t"]) & (t < c["t"] + c.get("d", .35))] = 1
 env *= 10 ** (-7 * ramp(dip, 60) / 20)
+if BED is not None:
+    vin = np.concatenate([vo[int(a * SR):int(b * SR)] for a, b in spans]); vo *= 10 ** ((-16 - lufs(vin)) / 20)
+    sfx *= 10 ** (-3 / 20)
+    glue = "acompressor=threshold=-14dB:ratio=1.6:attack=20:release=200"
+    def master(x, path, gain_db=None):
+        tmp = path + ".pre.wav"; wavfile.write(tmp, SR, x.astype(np.float32))
+        if gain_db is None:
+            meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp, "-af", f"{glue},loudnorm=I=-14:TP=-1:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
+            J = json.loads(meas[meas.rindex("{"):meas.rindex("}") + 1])
+            af = (f"{glue},loudnorm=I=-14:TP=-1:LRA=11:measured_I={J['input_i']}:measured_TP={J['input_tp']}:measured_LRA={J['input_lra']}:"
+                  f"measured_thresh={J['input_thresh']}:offset={J['target_offset']}:linear=true")
+        else: af = f"{glue},volume={gain_db:.2f}dB"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", f"{af},alimiter=limit=0.891:attack=1:release=50:level=disabled", "-ar", str(SR), path], check=True)
+        os.remove(tmp); return load(path, ch=2)
+    dry = sfx + vo[:, None]; G = -14 - lufs(dry)                    # what the master will add, near enough
+    music = to_lufs(music, BED - G) * env[:, None]
+    pre = music + sfx + vo[:, None]
+    yv = master(pre, out if mode == "voiced" else out + ".voiced.wav")
+    gain = lufs(yv) - lufs(pre)                                       # the gain the master really applied
+    if mode == "muted": y = master(music + sfx, out, gain); os.remove(out + ".voiced.wav")
+    else: y = yv
+    print(f"{mode}: {lufs(y):.1f} LUFS, peak {20*np.log10(np.max(np.abs(y))):.1f} dBFS, music bed {lufs(music) + gain:.1f} LUFS")
+    sys.exit(0)
 if mode == "voiced":
     vin = np.concatenate([vo[int(a * SR):int(b * SR)] for a, b in spans]); vo *= 10 ** ((-16 - lufs(vin)) / 20)
     music = to_lufs(music, -27)

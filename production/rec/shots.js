@@ -213,6 +213,32 @@ module.exports = {
       await a.tap({ sel: '#kbAskYes' }, { after: 5500 });
     },
   },
+  // Promo 04: Auto Budget: age 23-29, gross 60,000 -> taxes, take-home, recommended split by category -> review.
+  s6_autobudget: {
+    from: 'a5', prep: async page => {
+      await home(page); await go(page, 'money');
+      await page.evaluate(() => { switchTab('expenses'); }); await page.waitForTimeout(600);
+      await page.evaluate(() => { switchExpTab('autobudget'); }); await page.waitForTimeout(900);
+      await page.evaluate(() => { const r = document.getElementById('ab-results'); if (r) r.style.display = 'none'; const c = document.getElementById('ab-cta'); if (c) c.style.display = ''; });
+      await page.locator('.ab-age-btn[data-ai="1"]').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
+      await page.mouse.wheel(0, -260); await page.waitForTimeout(800);
+    },
+    run: async a => {
+      await a.wait(900);
+      a.mark('age');
+      await a.tap({ sel: '.ab-age-btn[data-ai="1"]' }, { after: 900 });
+      a.mark('build');
+      await a.tap({ sel: 'button', text: 'Use this and build my budget' }, { after: 1800 });
+      await a.scroll(420, 1400); await a.wait(900);
+      a.mark('plan');
+      await a.scroll(520, 1800); await a.wait(1200);
+      await a.scroll(520, 1800); await a.wait(1200);
+      a.mark('next');
+      await a.tap({ sel: 'button', text: 'Next: review and edit my budget' }, { after: 3000 });
+      a.mark('apply');
+      await a.tap({ sel: 'button', text: 'Apply to my personal budget' }, { after: 3500 });
+    },
+  },
   s6_shop: {
     from: 'a6g', prep: async page => { await home(page); await go(page, 'money'); },
     run: async a => {

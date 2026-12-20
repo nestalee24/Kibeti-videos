@@ -1,0 +1,13 @@
+{
+  "id": "04_budget_v4",
+  "feature": "Auto Budget spending plan (v4, plain English)",
+  "voice": "F",
+  "vo": [
+    {"text": "Eighty thousand a month. So where should it all go?"},
+    {"text": "Open Auto Budget, pick your age group, and tap build."},
+    {"text": "Kibeti takes out the tax first, then splits what's left into a plan made for you."},
+    {"text": "Rent. Food. Transport. Savings. Each one sized to your pay."},
+    {"text": "Every shilling has a job."},
+    {"text": "Your budget, done in seconds. Download Kibeti now."}
+  ]
+}
