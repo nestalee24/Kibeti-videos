@@ -1,3 +1,7 @@
+> **Standing rule: fetch the latest app first.** Before any video work, run
+> `bash production/tools/fetch_latest_app.sh`. It pulls the live build from
+> https://mwalimubiashara.com/kibeti/ into `src/kibeti.html`, which the recorder uses.
+
 # Kibeti walkthrough video: production pipeline (v3)
 
 A 10:00 explainer of the Kibeti app (`src/kibeti.html`), narrated by two Kenyan presenters (male and female, news-desk style) and built

@@ -1,0 +1,13 @@
+{
+  "id": "03_sms_v4",
+  "feature": "Paste M-Pesa, Airtel and bank SMS -> sorted into the budget, over / under plan (v4, plain English)",
+  "voice": "F",
+  "vo": [
+    {"text": "Every payment you make already sends you a text."},
+    {"text": "Copy your M-Pesa, Airtel or bank messages, and paste them into Kibeti."},
+    {"text": "One tap, and it picks out every transaction, and puts each one in the right part of your budget."},
+    {"text": "Rent, to Home. Groceries, to Food. Your fare, to Transport."},
+    {"text": "Then you see exactly where you stand. Food, under plan. Home, a little over."},
+    {"text": "No typing, nothing missed. Download Kibeti now."}
+  ]
+}

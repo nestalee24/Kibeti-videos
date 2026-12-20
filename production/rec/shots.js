@@ -37,6 +37,8 @@ async function go(page, tab, row, more = false) {
   if (more) { await page.evaluate(() => { const m = document.querySelector('.screen.active .k2-hubmore'); if (m && /Show everything/i.test(m.innerText)) m.click(); }); await page.waitForTimeout(600); }
   if (row) { await page.locator('.screen.active button').filter({ hasText: row }).first().click(); await page.waitForTimeout(1500); }
 }
+const SMS3 = "SLC4T7XQ2M Confirmed. Ksh14,000.00 paid to JOYLAND APARTMENTS. on 3/12/26 at 9:05 AM.New M-PESA balance is Ksh31,480.00. Transaction cost, Ksh0.00.\n\nSLC5B2LP9D Confirmed. Ksh2,350.00 paid to NAIVAS SUPERMARKET. on 4/12/26 at 6:40 PM.New M-PESA balance is Ksh29,130.00. Transaction cost, Ksh0.00.\n\nSLC6C8RW1F Confirmed. Ksh1,000.00 sent to KPLC PREPAID for account 54012345678 on 5/12/26 at 11:15 AM New M-PESA balance is Ksh28,130.00. Transaction cost, Ksh0.00.\n\nAirtel Money: TID 7731942. You have paid Ksh 120.00 to SUPER METRO SACCO on 06/12/26 at 07:45. New balance is Ksh 3,480.00.\n\nKCB: Your account 1203****58 has been debited KES 1,850.00 at JAVA HOUSE on 07/12/2026 at 1:20 PM. Ref KC8812345.\n\nEquity Bank: Your account 0170****821 has been debited with KES 3,000.00 to ZURI SAVINGS on 08/12/2026. Ref EQ8812345.";
+const SMS_PAYEES = () => { const m = { 'joyland apartments': ['Home & Shelter', 'Rent / mortgage payment'], 'kplc prepaid': ['Home & Shelter', 'Electricity (KPLC tokens / bill)'], 'naivas supermarket': ['Food & Groceries', 'Unga, rice, sugar & household shopping'], 'java house': ['Food & Groceries', 'Eating out & takeaways'], 'super metro sacco': ['Transport & Mobility', 'Matatu / PSV fares'], 'zuri savings': ['Finance & Savings', 'Savings (bank account)'] }; Object.keys(m).forEach(k => kbRememberPayee(k, 'personal', m[k][0], m[k][1])); };
 const sheetInputs = 'xpath=//button[@id="kbAskYes"]/ancestor::div[count(.//input)>=1][1]//input';
 
 module.exports = {
@@ -237,6 +239,50 @@ module.exports = {
       await a.tap({ sel: 'button', text: 'Next: review and edit my budget' }, { after: 3000 });
       a.mark('apply');
       await a.tap({ sel: 'button', text: 'Apply to my personal budget' }, { after: 3500 });
+    },
+  },
+  // Promo 03 (v4): paste M-Pesa, Airtel and bank SMS -> Kibeti sorts them into the Auto Budget -> over / under plan.
+  s5_smspaste: {
+    from: 'a5', prep: async page => {
+      await home(page);
+      await page.evaluate(SMS_PAYEES);
+      await page.evaluate(async () => { localStorage.setItem(STMT_TXNS_KEY, '[]'); if (window.storage) await window.storage.set(STMT_TXNS_KEY, '[]', false).catch(() => {}); }); await page.waitForTimeout(500);
+      await home(page);
+      await page.evaluate(() => switchTab('expenses')); await page.waitForTimeout(700);
+      await page.evaluate(() => switchExpTab('autobudget')); await page.waitForTimeout(900);
+      await page.evaluate(() => document.querySelector('.ab-age-btn[data-ai="1"]').click()); await page.waitForTimeout(400);
+      await page.locator('button').filter({ visible: true }).filter({ hasText: 'Use this and build my budget' }).first().click(); await page.waitForTimeout(1500);
+      await page.evaluate(() => _abApply()); await page.waitForTimeout(1500);
+      await page.locator('#abBtnApply').click(); await page.waitForTimeout(6000);
+      await page.locator('button').filter({ visible: true }).filter({ hasText: 'Track spending' }).first().click(); await page.waitForTimeout(1500);
+      await page.evaluate(() => document.querySelectorAll('.screen.active .screen-body').forEach(b => b.scrollTop = 0)); await page.waitForTimeout(600);
+    },
+    run: async a => {
+      await a.wait(700);
+      await a.tap('Paste M-Pesa SMS', { after: 1300 });
+      a.mark('paste');
+      await a.tap({ sel: '#smsImportText' }, { after: 500 });
+      await a.page.fill('#smsImportText', SMS3); a.mark('pasted'); await a.wait(1300);
+      a.mark('pick');
+      await a.tap({ sel: '#smsImportBtn' }, { after: 2600 });
+      a.mark('review');
+      await a.tap({ sel: 'button', text: 'Review or change them' }, { after: 1400 });
+      await a.scroll(540, 2200); await a.wait(800);
+      await a.scroll(540, 2200); await a.wait(800);
+      a.mark('save');
+      await a.tap({ sel: 'button', text: 'Save 6 entries' }, { after: 2600 });
+      a.mark('result');
+      // scroll so the element holding `txt` (its n-th match) sits `y` px from the top of the screen
+      const to = async (txt, y, dur, n = 0) => {
+        const dy = await a.eval(([txt, y, n]) => { const c = [...document.querySelectorAll('.screen.active *')].filter(e => e.offsetParent && [...e.childNodes].some(x => x.nodeType === 3 && x.textContent.trim().toLowerCase().startsWith(txt.toLowerCase())));
+          const e = n < 0 ? c[c.length + n] : c[n]; return e ? Math.round(e.getBoundingClientRect().top - y) : 0; }, [txt, y, n]);
+        if (Math.abs(dy) > 4) await a.scroll(dy, dur);
+      };
+      await a.wait(1600);
+      await to('STATEMENT SUMMARY', 70, 1500); a.mark('glance'); await a.wait(2600);
+      await to('Budget vs Actual, by', 70, 1500); a.mark('chart'); await a.wait(2600);
+      await to('One category is running', 120, 1200); a.mark('over'); await a.wait(2600);
+      await to('Food & Groceries', 300, 2000, -1); a.mark('rows'); await a.wait(3200);
     },
   },
   s6_shop: {
