@@ -1,13 +1,14 @@
-/* Promo 06 (v4 style): Shopping list & basket. Set what you want to spend, scan as you pick, Kibeti adds it up,
+/* Promo 06 (v4 style): Shopping list & basket. Set what you want to spend, punch in each shelf price as you pick, Kibeti adds it up,
    warns you near the limit, tells you what to put back when you go over, and saves the trip to your budget.
-   Story : you meant to spend 2,000; the till says 2,200 -> set a limit, scan as you pick -> it adds up as you go ->
+   Story : you meant to spend 2,000; the till says 2,200 -> set a limit, punch in each price as you pick -> it adds up as you go ->
            a heads-up when close; over, and it tells you what to put back -> pay, saved to your budget, no surprises.
    Look  : the v4 system (Bricolage / Outfit / Instrument Serif, glass over drifting light, an always-moving camera).
    Colour: warm clay for the shock at the till -> cream + mint while you take control -> fresh leaf green as the basket
            fills -> amber turning clay for the warnings -> champagne gold for the win -> forest end card.
    Music : the series lo-fi bed (80.7 BPM) at -40.5 LUFS, cut on its bar lines.  29.6 s
-   App   : the latest build from mwalimubiashara.com/kibeti (Dec 2026), recorded in s8_shop. Barcode scans are fed to
-           the app's own scan handler (no camera in the recording browser); prices are the ones it remembers per shop. */
+   App   : the latest build from mwalimubiashara.com/kibeti (Dec 2026), recorded in s8_shop2. Scanning is not ready yet
+           (client, Dec 2026), so the shopper sets a limit on their list at home, then taps each item at the shop and types
+           the shelf price. The voice is one take plus a re-voiced second line (line 1). */
 (() => {
   const { el, css, show, P, eio, back, lerp, clamp, beat, voPlace, timemap } = PROMO;
   const io = eio, ex = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
@@ -19,7 +20,7 @@
   // voice: one take, cut at its pauses and placed on the music's beats
   const { W, E } = voPlace([
     [0, 0, 4, .30], [0, 5, 8, 2.95],                  // You meant to spend two thousand. | The till says two thousand, two hundred.
-    [0, 9, 10, 6.25], [0, 11, 22, 7.45],              // With Kibeti, | set what you want to spend today, and scan as you pick.
+    [1, 0, 1, 6.15], [1, 2, 8, 7.25], [1, 9, 16, 9.35], // With Kibeti, | set what you want to spend today, | and punch in each price as you pick.
     [0, 23, 30, 12.20],                               // It adds up your basket as you go.
     [0, 31, 32, 15.25], [0, 33, 37, 16.45], [0, 38, 47, 17.85],   // Getting close? | You get a heads-up. | Go over, and it tells you what to put back.
     [0, 48, 49, 21.20], [0, 50, 54, 21.75], [0, 55, 59, 23.85],   // Pay, and | it's saved to your budget. | No surprises at the till.
@@ -114,12 +115,12 @@
       $s.style.background = C.cream;
       const g = mk(`<canvas width="540" height="960" class="abs" style="left:0;top:0;width:1080px;height:1920px;opacity:.045;mix-blend-mode:multiply;pointer-events:none;z-index:60"></canvas>`, $s);
       const gx = g.getContext('2d'), gd = gx.createImageData(540, 960); for (let i = 0; i < gd.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 255; gd.data[i] = gd.data[i + 1] = gd.data[i + 2] = v; gd.data[i + 3] = 255; } gx.putImageData(gd, 0, 0);
-      const SH = 's8_shop';
+      const SH = 's8_shop2';
       const meta = await (await fetch(`${window.ROOT}/${SH}/meta.json`)).json();
       const ev = {}; meta.events.forEach(e => { if (e.k === 'mark') ev[e.name] = e.t; });
       const taps = meta.events.filter(e => e.k === 'tap'), tap = lab => taps.find(e => e.label === lab);
-      N.t2000 = tap('#ks-amts button[data-v="2000"]'); N.tStart = tap('.ks-main'); N.tMinus = tap('button[onclick="_kbShopQty(0,-1)"]'); N.tSave = tap('#ks-p-ok');
-      N.adds = taps.filter(e => e.label === '#ks-a-ok');                 // one per scan: 9 in all, the rice last
+      N.tLim = tap('#ks-llim'); N.tPrice = tap('#ks-a-price'); N.tMinus = tap('button[onclick="_kbShopQty(0,-1)"]'); N.tSave = tap('#ks-p-ok');
+      N.adds = taps.filter(e => e.label === '#ks-a-ok');                 // one per item: 9 in all, the rice last
 
       // ===== 1 hook: the till slip (warm clay: the shock) =====
       N.L1 = layer('linear-gradient(170deg,#FBF1E7 0%,#F8E1D0 100%)', [[C.peach, 1300, 820, 300], [C.clay, 1000, -100, 1500, .55], ['#FFE7C2', 1100, 300, 900, .9]]);
@@ -135,31 +136,26 @@
       N.slipL = [...N.slip.querySelectorAll('.sl')]; N.tot = N.slip.querySelector('.tot');
       N.over = mk(`<div class="abs" style="left:540px;top:0;padding:18px 36px;border-radius:999px;background:linear-gradient(135deg,#F08A63,${C.clay});font:800 44px ${F.main};letter-spacing:-1px;color:#fff;white-space:nowrap;opacity:0;z-index:9;box-shadow:0 20px 50px rgba(180,83,47,.35)">KES 194 more than you planned</div>`, N.L1.c);
 
-      // ===== 2 set a limit, scan as you pick (cream, mint: control) =====
+      // ===== 2 set a limit, punch in each price as you pick (cream, mint: control) =====
       N.L2 = layer('linear-gradient(170deg,#F7F4EC 0%,#EEF3EA 100%)', [[C.mint, 1300, 900, 400], [C.sage, 1000, 0, 1600, .5], ['#FFF6E3', 900, 200, 700, .8]]);
       N.t2a = line(N.L2.c, wordsOf('Set your limit.'), 190, 124);
-      N.t2b = line(N.L2.c, 'then scan as you pick.', 335, 92, { f: F.acc, w: 400, c: C.green, it: true });
-      N.lim = await shotFrame(N.L2, SH, [12, 160, 366, 400], 2.3); N.lim.k = 2.3;
-      N.ask = await shotFrame(N.L2, SH, [12, 330, 366, 440], 2.25); N.ask.k = 2.25;
+      N.t2b = line(N.L2.c, 'then punch in each price.', 335, 92, { f: F.acc, w: 400, c: C.green, it: true });
+      N.lim = await shotFrame(N.L2, SH, [16, 282, 358, 300], 2.5); N.lim.k = 2.5;
+      N.ask = await shotFrame(N.L2, SH, [12, 490, 366, 290], 2.3); N.ask.k = 2.3;
       N.tap2 = tapper(N.lim); N.tap2b = tapper(N.ask);
-      N.fmLim = timemap([[T.set - .4, ev.limit - .1], [8.75, N.t2000.t], [9.35, N.tStart.t], [9.9, N.tStart.t + .5]]);
-      N.fmAsk = timemap([[9.5, ev.basket + .45], [11.3, N.adds[0].t], [T.adds + .5, N.adds[0].t + .74]]);
-      N.swap2 = 9.45;
-      // a barcode scanner: glass viewfinder, stripes and a sweeping red line
-      N.scan = mk(`<div class="abs" style="left:540px;top:0;width:430px;height:250px;margin-left:-215px;border-radius:40px;${glassCss()};opacity:0;z-index:9;overflow:hidden">
-        <div class="abs" style="left:65px;top:52px;width:300px;height:120px;background:repeating-linear-gradient(90deg,#1E2420 0 6px,transparent 6px 10px,#1E2420 10px 13px,transparent 13px 19px,#1E2420 19px 27px,transparent 27px 31px)"></div>
-        <div class="abs" style="left:150px;top:184px;font:600 22px ${F.sup};letter-spacing:4px;color:${C.ink}">6161100380016</div>
-        <div class="ln abs" style="left:40px;width:350px;height:5px;border-radius:3px;background:#FF4D3D;box-shadow:0 0 18px #FF4D3D"></div>
-        ${[[20, 20, '0 0'], [370, 20, '90deg'], [370, 190, '180deg'], [20, 190, '270deg']].map(([x, y, r]) => `<div class="abs" style="left:${x}px;top:${y}px;width:40px;height:40px;border-left:6px solid ${C.green};border-top:6px solid ${C.green};border-radius:12px 0 0 0;transform:rotate(${r})"></div>`).join('')}</div>`, N.L2.c);
-      N.scanLn = N.scan.querySelector('.ln');
+      N.fmLim = timemap([[T.set - .4, ev.list + .05], [7.4, N.tLim.t], [8.3, ev.limit - .1], [8.8, ev.limit + .4], [9.7, ev.limit + 1.2]]);
+      N.fmAsk = timemap([[9.1, N.tPrice.t - .6], [9.9, N.tPrice.t], [10.9, N.tPrice.t + 1.05], [11.45, N.adds[0].t], [T.adds + .5, N.adds[0].t + .5]]);
+      N.swap2 = 9.15;
+      // the guess made at home against the shelf price typed in
+      N.guess = mk(`<div class="abs" style="left:540px;top:0;padding:22px 40px;border-radius:999px;${glassCss()};font:500 42px ${F.sup};color:${C.mute};white-space:nowrap;opacity:0;z-index:9">Guessed <s>KES 170</s> &nbsp;→&nbsp; <b style="font:800 46px ${F.main};color:${C.green};letter-spacing:-1px">shelf KES 189</b></div>`, N.L2.c);
 
       // ===== 3 it adds up (fresh leaf green: progress) =====
       N.L3 = layer('linear-gradient(170deg,#F2F7EC 0%,#E6F1E2 100%)', [['#CDEBB8', 1300, 880, 300, .9], [C.mint, 1000, 0, 1500, .7], ['#FFF3C9', 900, 300, 900, .5]]);
       N.t3a = line(N.L3.c, wordsOf('It adds up'), 190, 128);
       N.t3b = line(N.L3.c, 'as you go.', 340, 104, { f: F.acc, w: 400, c: C.green, it: true });
-      N.card = await shotFrame(N.L3, SH, [12, 118, 366, 130], 2.5); N.card.k = 2.5;
-      N.list = await shotFrame(N.L3, SH, [12, 420, 366, 330], 2.3); N.list.k = 2.3;
-      N.fmAdds = steps([[0, N.adds[0].t + .74], ...N.adds.slice(1, 7).map((e, i) => [12.45 + i * .38, e.t + .74])]);
+      N.card = await shotFrame(N.L3, SH, [12, 112, 366, 142], 2.5); N.card.k = 2.5;
+      N.list = await shotFrame(N.L3, SH, [12, 265, 366, 400], 2.1); N.list.k = 2.1;
+      N.fmAdds = steps([[0, N.adds[0].t + .9], ...N.adds.slice(1, 7).map((e, i) => [12.45 + i * .38, e.t + .9])]);
 
       // ===== 4 heads-up, then what to put back (amber turning clay: caution) =====
       N.L4 = layer('linear-gradient(170deg,#FBF3E4 0%,#F6E6D2 100%)', [['#FFD98A', 1300, 880, 300, .8], [C.peach, 1000, 0, 1500, .6], ['#FFEFD0', 900, 300, 900, .6]]);
@@ -167,16 +163,18 @@
       N.t4b = line(N.L4.c, 'a heads-up.', 335, 100, { f: F.acc, w: 400, c: C.goldD, it: true });
       N.t4c = line(N.L4.c, wordsOf('Gone over?'), 190, 124);
       N.t4d = line(N.L4.c, 'put one back.', 335, 100, { f: F.acc, w: 400, c: C.clayD, it: true });
-      N.card4 = await shotFrame(N.L4, SH, [12, 118, 366, 130], 2.5); N.card4.k = 2.5;
+      N.card4 = await shotFrame(N.L4, SH, [12, 112, 366, 142], 2.5); N.card4.k = 2.5;
       // the app's own toasts, redrawn as glass pills (in the recording they sit under the sheet's scrim)
       const pill = (h, col) => mk(`<div class="abs" style="left:540px;top:0;padding:24px 44px;border-radius:999px;${glassCss()};font:600 44px ${F.sup};color:${C.ink};white-space:nowrap;opacity:0;z-index:9;border-left:10px solid ${col}">${h}</div>`, N.L4.c);
       N.toastA = pill('Heads up: <b style="color:' + C.goldD + '">KES 346</b> left of your limit', C.gold);
       N.toastB = pill('⚠️ Over your shopping limit', C.clay);
-      N.warn = await shotFrame(N.L4, SH, [12, 256, 366, 70], 2.5, false, 14); N.warn.k = 2.5;
-      N.rows = await shotFrame(N.L4, SH, [12, 486, 366, 150], 2.4); N.rows.k = 2.4;
+      N.ck4 = await shotFrame(N.L4, SH, [12, 265, 366, 400], 1.9); N.ck4.k = 1.9;
+      N.warn = await shotFrame(N.L4, SH, [12, 262, 366, 66], 2.5, false, 14); N.warn.k = 2.5;
+      N.rows = await shotFrame(N.L4, SH, [12, 405, 366, 150], 2.4); N.rows.k = 2.4;
       N.ringR = ringOn(N.rows, C.clay); N.tap4 = tapper(N.rows, C.clayD);
-      N.fm4 = timemap([[T.warn - .4, N.adds[6].t + .74], [16.3, N.adds[6].t + .76], [16.4, N.adds[7].t + .74], [17.7, ev.heads + 1.4],
-        [17.8, N.adds[8].t + .74], [20.0, N.tMinus.t - .45], [20.45, N.tMinus.t], [T.pay + .5, N.tMinus.t + 1.2]]);
+      N.fm4 = timemap([[T.warn - .4, N.adds[6].t + .9], [16.3, N.adds[6].t + .92], [16.4, N.adds[7].t + .9], [17.7, ev.heads + 1.4],
+        [17.8, N.adds[8].t + .9], [T.pay + .5, N.adds[8].t + 1.4]]);       // the card scrolls away once the list is scrolled to the rice
+      N.fmRows = timemap([[17.6, N.tMinus.t - .4], [20.0, N.tMinus.t - .35], [20.45, N.tMinus.t], [T.pay + .5, N.tMinus.t + 1.2]]);
       N.overAt = 17.8; N.backAt = 20.45;
 
       // ===== 5 pay, saved, no surprises (champagne gold: the win) =====
@@ -185,8 +183,8 @@
       N.t5q = line(N.L5.c, 'saved to your budget.', 335, 96, { f: F.acc, w: 400, c: C.green, it: true });
       N.t5a = line(N.L5.c, wordsOf('No surprises'), 190, 124);
       N.t5b = line(N.L5.c, 'at the till.', 335, 104, { f: F.acc, w: 400, c: C.green, it: true });
-      N.pay = await shotFrame(N.L5, SH, [12, 528, 366, 236], 2.4); N.pay.k = 2.4;
-      N.done = await shotFrame(N.L5, SH, [12, 465, 366, 262], 2.4); N.done.k = 2.4;
+      N.pay = await shotFrame(N.L5, SH, [12, 548, 366, 236], 2.4); N.pay.k = 2.4;
+      N.done = await shotFrame(N.L5, SH, [12, 355, 366, 205], 2.4); N.done.k = 2.4;
       N.tap5 = tapper(N.pay);
       N.fmPay = timemap([[T.pay - .4, ev.pay - .2], [22.55, N.tSave.t], [22.9, N.tSave.t + .35]]);
       N.fmDone = timemap([[22.7, ev.done + .5], [T.end + .5, ev.done + 3.1]]);
@@ -204,8 +202,8 @@
         badge(`<svg width="46" height="46" viewBox="0 0 46 46"><rect width="46" height="46" rx="11" fill="#1A8CFF"/><path d="M23 9 L13 32 M23 9 L33 32 M10 27 H36" stroke="#fff" stroke-width="4.2" stroke-linecap="round" fill="none"/></svg>${bt('Download on the', 'App Store')}`, 556)];
       N.dl = line(N.L6.c, 'Download Kibeti now', 1360, 42, { f: F.sup, w: 400, c: 'rgba(246,240,230,.75)', ls: 1 });
 
-      await N.lim.at(ev.limit); await N.ask.at(ev.basket + .45); await N.card.at(N.adds[0].t + .74); await N.list.at(N.adds[0].t + .74);
-      await N.card4.at(N.adds[6].t + .74); await N.warn.at(N.adds[8].t + .74); await N.rows.at(N.adds[8].t + .74);
+      await N.lim.at(ev.list + .05); await N.ask.at(N.tPrice.t - .6); await N.card.at(N.adds[0].t + .9); await N.list.at(N.adds[0].t + .9);
+      await N.card4.at(N.adds[6].t + .9); await N.ck4.at(N.adds[6].t + .9); await N.warn.at(N.adds[8].t + .9); await N.rows.at(N.tMinus.t - .4);
       await N.pay.at(ev.pay); await N.done.at(ev.done + .5);
       N.printAt = SLIP.map((_, i) => W(0, 5) - .35 + i * .15); N.hit = W(0, 8) + 1.1;      // "...two thousand, | two hundred"
 
@@ -213,7 +211,8 @@
       N.printAt.forEach((x, i) => i % 2 || cue(x, 'tick', -20));
       cue(N.hit - .05, 'boom', -15); cue(N.hit + .05, 'pop', -16);
       [T.set, T.adds, T.warn, T.pay, T.end].forEach(x => cue(x - .5, 'whoosh_soft', -11));
-      cue(8.75, 'click', -13); cue(9.35, 'click', -13); cue(10.25, 'ding1', -14); cue(11.3, 'pop', -14);
+      cue(7.4, 'click', -13); [7.7, 7.92, 8.1, 8.25].forEach(x => cue(x, 'key', -19)); cue(8.8, 'tick', -16);
+      cue(9.9, 'click', -13); [10.15, 10.45, 10.75].forEach(x => cue(x, 'key', -19)); cue(10.6, 'ding1', -16); cue(11.45, 'pop', -14);
       for (let i = 0; i < 6; i++) cue(12.45 + i * .38, 'note' + (i % 4), -16);
       cue(16.4, 'chime', -13); cue(N.overAt, 'zap', -17); cue(N.overAt + .05, 'drop', -14); cue(N.backAt, 'pop2', -13);
       cue(22.55, 'click', -12); cue(22.8, 'chaching', -14); cue(W(0, 55) - .05, 'bell', -15);
@@ -235,18 +234,17 @@
         css(N.over, { top: 1420 + Math.sin(t * .8) * 4 + 'px', opacity: clamp(P(t, N.hit, .15) * 6), transform: `translateX(-50%) translateY(${(1 - clamp(ko)) * 40}px) scale(${lerp(.6, 1, ko)})` });
       }
 
-      // ===== 2 set a limit, scan =====
+      // ===== 2 set a limit, punch in each price =====
       film(N.L2, t, T.set, T.adds, [540, 1150]);
       if (t > T.set - H && t < T.adds + H) {
-        riseIn(N.t2a, t, T.set - .1, .7); fadeUp(N.t2b, t, W(0, 19) - .35, .7, 24);
+        riseIn(N.t2a, t, T.set - .1, .7); fadeUp(N.t2b, t, W(1, 10) - .35, .7, 24);
         const kx = io(P(t, N.swap2, .55)), kf = ex(P(t, T.set, .9));
-        N.lim.place(t, 540, lerp(1270, 1200, kf) - kx * 240, 1 - kx * .15, 1); N.lim.style.opacity = 1 - clamp(kx * 1.6);
-        const rl = N.fmLim(t); await N.lim.at(rl); N.tap2.go(rl, [[N.t2000.t, ...N.lim.pt(N.t2000.x, N.t2000.y)], [N.tStart.t, ...N.lim.pt(N.tStart.x, N.tStart.y)]]);
-        N.ask.place(t, 540, lerp(1560, 1260, ex(P(t, N.swap2 + .05, .8))), 1, 2); N.ask.style.opacity = clamp(P(t, N.swap2 + .05, .4) * 2.5); N.ask.sheen(t, 10.6);
-        const ra = N.fmAsk(t); await N.ask.at(ra); N.tap2b.go(ra, [[N.adds[0].t, ...N.ask.pt(N.adds[0].x, N.adds[0].y)]]);
-        const sa = 9.65, kS = back(P(t, sa, .5), 1.5), kSo = io(P(t, 10.85, .4));
-        css(N.scan, { top: 560 + Math.sin(t * .9) * 5 + 'px', opacity: clamp(P(t, sa, .15) * 6) * (1 - kSo), transform: `scale(${lerp(.6, 1, kS) * (1 - kSo * .2)}) rotate(${Math.sin(t * .7) * 1.2}deg)` });
-        N.scanLn.style.top = 40 + 150 * (.5 + .5 * Math.sin((t - sa) * 7)) + 'px'; N.scanLn.style.opacity = t > 10.25 ? .25 : 1;
+        N.lim.place(t, 540, lerp(1160, 1090, kf) - kx * 200, 1 - kx * .15, 1); N.lim.style.opacity = 1 - clamp(kx * 1.6);
+        const rl = N.fmLim(t); await N.lim.at(rl); N.tap2.go(rl, [[N.tLim.t, ...N.lim.pt(N.tLim.x, N.tLim.y)]]);
+        N.ask.place(t, 540, lerp(1600, 1300, ex(P(t, N.swap2 + .05, .8))), 1, 2); N.ask.style.opacity = clamp(P(t, N.swap2 + .05, .4) * 2.5); N.ask.sheen(t, 10.6);
+        const ra = N.fmAsk(t); await N.ask.at(ra); N.tap2b.go(ra, [[N.tPrice.t, ...N.ask.pt(N.tPrice.x, N.tPrice.y)], [N.adds[0].t, ...N.ask.pt(N.adds[0].x, N.adds[0].y)]]);
+        const kG = back(P(t, 10.55, .6), 1.5), kGo = io(P(t, T.adds - .45, .35));
+        css(N.guess, { top: 600 + Math.sin(t * .9) * 5 + 'px', opacity: clamp(P(t, 10.55, .15) * 6) * (1 - kGo), transform: `translateX(-50%) translateY(${(1 - clamp(kG)) * 40}px) scale(${lerp(.6, 1, kG)})` });
       }
 
       // ===== 3 it adds up =====
@@ -267,6 +265,7 @@
         riseIn(N.t4c, t, sw + .15, .7); N.t4c.style.opacity = clamp(P(t, sw + .1, .2) * 5); fadeUp(N.t4d, t, W(0, 46) - .3, .7, 24);
         const r = N.fm4(t), kc = ex(P(t, T.warn, .9));
         N.card4.place(t, 540, lerp(740, 685, kc), 1, 5); await N.card4.at(r);
+        N.ck4.place(t, 540, lerp(1560, 1450, kc), 1, 6); N.ck4.style.opacity = 1 - io(P(t, N.overAt - .1, .35)); await N.ck4.at(r);
         // the app's toast, under the card: the heads-up, then "over your limit"
                 const pl = (n, a, b) => { const k = back(P(t, a, .6), 1.4), o = io(P(t, b, .3));
           css(n, { top: 915 + Math.sin(t * .9) * 4 + 'px', opacity: clamp(P(t, a, .2) * 5) * (1 - o), transform: `translateX(-50%) translateY(${(1 - clamp(k)) * 40 - o * 30}px) scale(${lerp(.85, 1, clamp(k))})` }); };
@@ -274,10 +273,10 @@
         // the over-limit note with the item to put back, and the rice row being taken out
         const kw = back(P(t, 19.15, .6), 1.4), kwOut = io(P(t, N.backAt + .4, .4));
         N.warn.place(t, 540, 930 - (1 - clamp(kw)) * 40, lerp(.85, 1, clamp(kw)), 7); N.warn.style.opacity = clamp(P(t, 19.15, .2) * 5) * (1 - kwOut); await N.warn.at(r);
-        const kr = ex(P(t, T.warn + .1, .9));
-        N.rows.place(t, 540, lerp(1560, 1390, kr), 1, 8); N.rows.style.opacity = clamp(P(t, T.warn + .1, .4) * 2.5); await N.rows.at(r);
-        N.tap4.go(r, [[N.tMinus.t, ...N.rows.pt(N.tMinus.x, N.tMinus.y)]]);
-        ringAt(N.ringR, N.rows, [16, 492, 358, 56], ex(P(t, 19.5, .45)), clamp(P(t, 19.5, .2) * 5) * (1 - io(P(t, N.backAt + .1, .3))));
+        const kr = ex(P(t, N.overAt, .8)), rr = N.fmRows(t);
+        N.rows.place(t, 540, lerp(1560, 1390, kr), 1, 8); N.rows.style.opacity = clamp(P(t, N.overAt, .4) * 2.5); await N.rows.at(rr);
+        N.tap4.go(rr, [[N.tMinus.t, ...N.rows.pt(N.tMinus.x, N.tMinus.y)]]);
+        ringAt(N.ringR, N.rows, [16, 416, 358, 56], ex(P(t, 19.5, .45)), clamp(P(t, 19.5, .2) * 5) * (1 - io(P(t, N.backAt + .1, .3))));
       }
 
       // ===== 5 pay, saved =====
