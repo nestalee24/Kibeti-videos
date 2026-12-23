@@ -347,6 +347,34 @@ module.exports = {
       a.mark('paid'); await a.wait(1500);
     },
   },
+  // Shopping list, part 1: the list written at home (client, 22 Dec 2026). Names and guesses are typed in, one by one, on an
+  // empty list; then the limit is changed to 2,000. It ends on the same list that s8_shop2 takes to the shop.
+  s8_shoplist: {
+    from: 'a5', prep: async page => {
+      await module.exports.s8_shop2.prep(page);
+      await page.evaluate(() => localStorage.removeItem('kibeti_shop_list_v1'));
+    },
+    run: async a => {
+      const top = () => a.eval(() => { let e = document.getElementById('ks-body'); while (e && e.scrollHeight <= e.clientHeight + 10) e = e.parentElement; if (e) e.scrollTop = 0; });
+      await a.wait(500);
+      await a.tap({ sel: '.screen.active button', text: 'Shopping list' }, { after: 1300 });
+      a.mark('sheet');
+      await a.tap({ sel: '#kb-shop button[onclick="_kbShopList()"]' }, { after: 1000 });
+      a.mark('empty'); await a.wait(500);
+      for (const [i, [n, e, , q]] of SHOP_LIST_SRC.entries()) {
+        a.mark('name_' + i);
+        await a.type('#ks-new', n, { after: 200, cps: i ? 40 : 14 });
+        await a.tap({ sel: '.ks-addrow button' }, { after: 300, approach: .25 });
+        await a.type(`.ks-le[data-i="${i}"]`, String(e), { after: 150, cps: 12 });
+        await a.eval(() => { const x = document.activeElement; x.dispatchEvent(new Event('change')); if (document.activeElement) document.activeElement.blur(); });
+        if (q) await a.tap({ sel: `[data-q="${i}"][data-d="1"]` }, { after: 250, approach: .25 });
+        await top(); await a.wait(350); a.mark('row_' + i); await a.wait(350);
+      }
+      await a.type('#ks-llim', '2000', { after: 300, cps: 7 });
+      await a.eval(() => { const i = document.getElementById('ks-llim'); i.blur(); i.dispatchEvent(new Event('change')); });
+      await a.wait(200); a.mark('limit'); await a.wait(1800);
+    },
+  },
   // Shopping list v2 (client, Dec 2026: scanning is not ready, so shoppers punch in each shelf price). The list is made at
   // home with guessed prices; at the shop each item is tapped and its real shelf price typed in.
   s8_shop2: {

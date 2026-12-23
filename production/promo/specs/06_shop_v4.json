@@ -1,13 +1,16 @@
 {
   "id": "06_shop_v4",
-  "feature": "Shopping list & basket: set a limit, punch in each shelf price as you pick, heads-up near the limit, what to put back when over, saved to the budget (v4, plain English)",
+  "feature": "Shopping list & basket: write the list and set a limit before the supermarket, punch in each shelf price as you pick, heads-up near the limit, what to put back when over, saved to the budget (v4, plain English)",
   "voice": "F",
   "vo": [
     {
       "text": "You meant to spend two thousand. The till says two thousand, two hundred."
     },
     {
-      "text": "With Kibeti, set what you want to spend today, and punch in each price as you pick."
+      "text": "With Kibeti, write your shopping list before you get to the supermarket, and set your limit."
+    },
+    {
+      "text": "At the shop, punch in each price as you pick."
     },
     {
       "text": "It adds up your basket as you go."
