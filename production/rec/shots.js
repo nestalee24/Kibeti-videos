@@ -37,6 +37,17 @@ async function go(page, tab, row, more = false) {
   if (more) { await page.evaluate(() => { const m = document.querySelector('.screen.active .k2-hubmore'); if (m && /Show everything/i.test(m.innerText)) m.click(); }); await page.waitForTimeout(600); }
   if (row) { await page.locator('.screen.active button').filter({ hasText: row }).first().click(); await page.waitForTimeout(1500); }
 }
+// off-camera: log in on 1 January without answering the new month's prompt
+async function xmonth(page) {
+  const enter = async () => { await page.goto(APP, { waitUntil: 'load' }); await page.waitForTimeout(4500); await login(page); };
+  // the demo subscription started on 1 December: renew it (as any active subscriber would have) and close the first-run tour
+  await enter(); await page.evaluate(() => _subSet('start', new Date('2026-12-28T09:00:00+03:00').toISOString()));
+  const skip = page.locator('button').filter({ visible: true }).filter({ hasText: 'Skip for now' }); if (await skip.count()) await skip.first().click();
+  await page.waitForTimeout(600); await enter(); await page.waitForTimeout(3500);
+  if (await skip.count()) { await skip.first().click(); await page.waitForTimeout(600); }
+  await page.evaluate(() => { window.kbFirst10Active = () => false; const o = document.getElementById('monthRolloverOverlay'); if (o) o.remove(); }); await closeSheets(page); await nameUser(page);
+  await page.evaluate(() => document.getElementById('k2-tab-money').click()); await page.waitForTimeout(400); await page.evaluate(() => document.getElementById('k2-tab-today').click()); await page.waitForTimeout(2500);
+}
 const SMS3 = "SLC4T7XQ2M Confirmed. Ksh14,000.00 paid to JOYLAND APARTMENTS. on 3/12/26 at 9:05 AM.New M-PESA balance is Ksh31,480.00. Transaction cost, Ksh0.00.\n\nSLC5B2LP9D Confirmed. Ksh2,350.00 paid to NAIVAS SUPERMARKET. on 4/12/26 at 6:40 PM.New M-PESA balance is Ksh29,130.00. Transaction cost, Ksh0.00.\n\nSLC6C8RW1F Confirmed. Ksh1,000.00 sent to KPLC PREPAID for account 54012345678 on 5/12/26 at 11:15 AM New M-PESA balance is Ksh28,130.00. Transaction cost, Ksh0.00.\n\nAirtel Money: TID 7731942. You have paid Ksh 120.00 to SUPER METRO SACCO on 06/12/26 at 07:45. New balance is Ksh 3,480.00.\n\nKCB: Your account 1203****58 has been debited KES 1,850.00 at JAVA HOUSE on 07/12/2026 at 1:20 PM. Ref KC8812345.\n\nEquity Bank: Your account 0170****821 has been debited with KES 3,000.00 to ZURI SAVINGS on 08/12/2026. Ref EQ8812345.";
 // the shopping list: [name, the guess made at home, the shelf price at Naivas, quantity]
 const SHOP_LIST_SRC = [['Jogoo maize meal 2kg', 170, 189], ['Fresh Fri cooking oil 1L', 350, 385], ['Brookside milk 500ml', 60, 65, 2], ['Supaloaf bread 600g', 65, 75],
@@ -345,6 +356,68 @@ module.exports = {
       a.mark('list'); await a.wait(2600);
       await a.tap({ sel: 'button[title="Mark paid"]', nth: 1 }, { after: 2400 });
       a.mark('paid'); await a.wait(1500);
+    },
+  },
+  // Explainer 01 (budget): e1 is an employed user, gross 80,000, just set up, no budget yet, past the "first 5 minutes" checklist
+  // (while that checklist is open the app hides the "Split me" reminders).
+  x1_create: {
+    from: 'e1', save: 'e2', prep: async page => { await home(page); await page.evaluate(() => { window.kbFirst10Active = () => false; }); await page.waitForTimeout(1500); },
+    run: async a => {
+      a.mark('home'); await a.wait(1200);
+      await a.tap({ sel: '#k2-tab-money' }, { after: 1500 }); a.mark('money');
+      await a.tap('Spending plan', { after: 2600 }); a.mark('auto');
+      await a.tap({ sel: '.ab-age-btn', text: '30–34' }, { after: 1300 }); a.mark('age');
+      await a.scroll(470, 1600); await a.wait(900); a.mark('tax');
+      await a.scroll(430, 1600); await a.wait(900); a.mark('split');
+      await a.scroll(330, 1300); await a.wait(700);
+      await a.tap({ sel: 'button', text: 'Next: review and edit my budget' }, { after: 2200 }); a.mark('review');
+      await a.scroll(330, 1300, '#abSuccessSheet'); await a.wait(1200); a.mark('figures');
+      await a.tap({ sel: '#abBtnApply' }, { after: 3200 }); a.mark('applied'); await a.wait(1500);
+    },
+  },
+  x2_split: {
+    from: 'e2', save: 'e3', prep: async page => {
+      await home(page); await page.evaluate(() => { window.kbFirst10Active = () => false; }); await go(page, 'money', 'Spending plan'); await page.waitForTimeout(1200);
+    },
+    run: async a => {
+      const line = (c, i) => `#exp-item-${c}-${i} input[inputmode="numeric"]`;
+      a.mark('plan'); await a.wait(1500);
+      await a.tap({ sel: '#kb-oa-bar button', text: 'Start with' }, { after: 1500 }); a.mark('open');
+      await a.tapIf({ sel: 'button', text: 'Got it' }, { after: 500 });
+      for (const [i, v, n] of [[0, 8000, 'rent'], [1, 1200, 'power'], [2, 500, 'water'], [4, 1000, 'gas'], [6, 875, 'repairs']]) { a.mark('t_' + n); await a.type(line(1, i), String(v), { after: 900 }); a.mark(n); }
+      await a.eval(() => document.activeElement.blur()); await a.scroll(200, 900, '#expCategoryList'); await a.wait(1800); a.mark('homezero');
+      // the rest, sped up: the same edits a user types, one category at a time, with the list held at the top
+      await a.eval(() => { window._xToast = invToast; window.invToast = () => {}; toggleExpCat(1);
+        window._xTop = () => { const h = document.getElementById('exp-cat-total-1'); if (!h) return; let s = h.parentElement; while (s && !(s.scrollHeight > s.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement; s = s || document.scrollingElement; s.scrollTop += h.getBoundingClientRect().top - 92; }; _xTop(); });
+      await a.wait(1000); a.mark('closed');
+      const put = async (c, l) => a.eval(([c, l]) => { for (const [i, v] of l) { _liveExpAmt(c, i, String(v)); quickSaveExpAmt(c, i, String(v)); } renderExpenses(); _xTop(); }, [c, l]);
+      // Finance & Savings: "Other savings" comes before "Other finance & savings", so the app does not empty the latter by itself; the user clears it (item 12)
+      const rest = [[2, [[0, 1500], [1, 1800], [2, 2645], [3, 1000]]], [3, [[0, 4500], [1, 1287]]], [6, [[0, 1500], [1, 1393]]], [8, [[1, 4500], [2, 1287]]], [9, [[0, 1500], [1, 2551]]], [11, [[3, 2000], [6, 315]]],
+        [12, [[12, 0], [0, 5000], [3, 5000], [11, 422]]], [15, [[0, 4051]]], [16, [[0, 2315]]]];
+      for (const [c, l] of rest) { await put(c, l); await a.wait(520); a.mark('cat_' + c); }
+      await a.eval(() => { window.invToast = window._xToast; }); await put(17, [[0, 1736]]);
+      await a.wait(3500); a.mark('all');
+    },
+  },
+  // the new month: the same prompt the app shows on the first days of a month (Premium)
+  x3_roll: {
+    from: 'e3', prep: async page => { await page.clock.setSystemTime(new Date('2027-01-01T08:10:00+03:00')); await xmonth(page); },
+    run: async a => {
+      await a.wait(600); await a.eval(() => { _showMonthRolloverPrompt('2027-01'); }); await a.wait(900); a.mark('prompt'); await a.wait(3000);
+      await a.tap({ sel: 'button', text: 'Roll over to January' }, { after: 2800 }); a.mark('rolled');
+      await a.tap({ sel: '#k2-tab-money' }, { after: 1200 }); await a.tap('Spending plan', { after: 2600 }); a.mark('jan'); await a.wait(1500);
+    },
+  },
+  x3_update: {
+    from: 'e3', prep: async page => { await page.clock.setSystemTime(new Date('2027-01-01T08:10:00+03:00')); await xmonth(page); },
+    run: async a => {
+      const line = (c, i) => `#exp-item-${c}-${i} input[inputmode="numeric"]`;
+      await a.wait(600); await a.eval(() => { _showMonthRolloverPrompt('2027-01'); }); await a.wait(900); a.mark('prompt'); await a.wait(1500);
+      await a.tap({ sel: 'button', text: 'Roll over and update my budget' }, { after: 2600 }); a.mark('income');
+      await a.tap({ sel: '.screen.active button', text: 'Spending plan' }, { after: 1800 }); a.mark('plan');
+      await a.tap('Home & Shelter', { after: 1200 }); await a.tapIf({ sel: 'button', text: 'Got it' }, { after: 500 }); a.mark('open');
+      await a.type(line(1, 0), '8500', { after: 1500 }); a.mark('rent');
+      await a.type(line(1, 6), '375', { after: 1800 }); a.mark('balanced'); await a.wait(1200);
     },
   },
   // Shopping list, part 1: the list written at home (client, 22 Dec 2026). Names and guesses are typed in, one by one, on an

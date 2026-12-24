@@ -1,0 +1,17 @@
+{
+  "id": "ex01_budget",
+  "feature": "Explainer: create a budget, split each category out of Other, move the budget to the next month (plain English)",
+  "voice": "F",
+  "vo": [
+    {"text": "Everything in Kibeti builds on one thing: your budget. Here's how to get it right, in three steps."},
+    {"text": "Step one. Create it. Go to Money, then Spending plan."},
+    {"text": "Check your pay, and choose your age group. Kibeti takes off your taxes, and splits what's left into categories."},
+    {"text": "Tap next. If a number looks wrong, change it. Then tap apply."},
+    {"text": "Step two. Make it accurate. At first, each amount sits under Other. So tell Kibeti where that money really goes."},
+    {"text": "Open Home and Shelter. Type your rent. Then electricity, water, and gas. See how Other goes down by itself?"},
+    {"text": "When Other gets to zero, that category is done. Now do the same for food, transport, and the rest."},
+    {"text": "Step three. Move it to the next month. When a new month starts, Kibeti asks if you want to roll over. One tap, and the same budget is ready for January."},
+    {"text": "Did something change, like your rent? Choose roll over and update, then fix just that line."},
+    {"text": "Create it. Split it. Roll it over. Now the rest of Kibeti has real numbers to work with. Open Kibeti, and set up yours today."}
+  ]
+}
