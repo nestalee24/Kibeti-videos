@@ -1,15 +1,18 @@
-/* Explainer 01: set up your budget. Create it, split each category out of "Other", roll it over to the next month.
+/* Explainer 01: set up your budget. Kibeti builds it at sign-up, you split "Other" into real lines, you roll it over to the next month.
    Asked for by the client (24 Dec 2026): "A critical part of Kibeti working is for users to set an accurate budget... show the user how to
    create a budget, allocate categories from 'Others', move the budget from one month to the other."
-   Story : everything builds on the budget -> 1 create it (Money > Spending plan > Auto Budget > apply) -> 2 split "Other" into real lines
-           until it reads zero -> 3 on 1 January, roll it over in one tap, or roll over and update what changed -> recap.
+   v2 (client, same day): "Add that the auto budget is now set up automatically at onboarding as the primary path. What is in this video is in
+   case a user chooses to delete everything and start afresh, which is unlikely."
+   Story : everything builds on the budget -> 1 Kibeti builds it for you (salary at sign-up, one rent question, "I made your budget") -> 2 split
+           "Other" into real lines until it reads zero -> 3 on 1 January, roll it over in one tap, or roll over and update what changed ->
+           a short aside: deleted everything? Auto Budget makes a new one -> recap.
    Look  : the v4 system (Bricolage / Outfit / Instrument Serif, glass over drifting light), but slower and with the whole phone on show.
-   Colour: cream + mint while you create -> amber for money parked in "Other", clearing to leaf green -> sunrise peach + sky for the new
+   Colour: cream + mint while Kibeti builds -> amber for money parked in "Other", clearing to leaf green -> sunrise peach + sky for the new
            month -> champagne for the recap -> forest end card.
-   Music : the series lo-fi bed looped on its bar lines (80.7 BPM), -40.5 LUFS under the voice. 91.2 s
-   App   : the latest build from mwalimubiashara.com/kibeti (Dec 2026): x1_create, x2_split, x3_roll, x3_update. Rollover needs Premium.
-           The rollover sheet says "Nothing set up yet" for a user with only a personal budget (it checks the business one), so that shot is
-           framed on the lines below it. */
+   Music : the series lo-fi bed looped on its bar lines (80.7 BPM), -40.5 LUFS under the voice. 100.2 s
+   App   : the latest build from mwalimubiashara.com/kibeti (Dec 2026): y1_signup, y2_split, y3_roll, y3_update, x1_create (the aside).
+           Rollover needs Premium. The rollover sheet says "Nothing set up yet" for a user with only a personal budget (it checks the business
+           one), so that shot is framed on the lines below it. */
 (() => {
   const { el, css, show, P, eio, back, lerp, clamp, beat, voPlace, timemap } = PROMO;
   const io = eio, ex = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
@@ -22,22 +25,23 @@
   // voice: one take, cut at its pauses and placed around the bar lines
   const { W, E } = voPlace([
     [0, 0, 8, .40], [0, 9, 17, 5.35],                                         // Everything in Kibeti builds on one thing: your budget. | Here's how to get it right, in three steps.
-    [0, 18, 21, 9.15],                                                        // Step one. Create it.
-    [0, 22, 27, 12.20], [0, 28, 35, 15.30], [0, 36, 46, 18.20],               // Go to Money, then Spending plan. | Check your pay... | Kibeti takes off your taxes...
-    [0, 47, 48, 23.10], [0, 49, 55, 24.30], [0, 56, 58, 26.80],               // Tap next. | If a number looks wrong, change it. | Then tap apply.
-    [0, 59, 63, 30.10],                                                       // Step two. Make it accurate.
-    [0, 64, 70, 33.00], [0, 71, 78, 36.00], [0, 79, 82, 39.40],               // At first, each amount sits under Other. | So tell Kibeti... | Open Home and Shelter.
-    [0, 83, 85, 41.20], [0, 86, 90, 43.00], [0, 91, 97, 46.90],               // Type your rent. | Then electricity, water, and gas. | See how Other goes down by itself?
-    [0, 98, 106, 49.70], [0, 107, 116, 53.95],                                // When Other gets to zero... | Now do the same...
-    [0, 117, 124, 59.95],                                                     // Step three. Move it to the next month.
-    [0, 125, 137, 62.95], [0, 138, 147, 67.40],                               // When a new month starts... | One tap...
-    [0, 148, 153, 71.95], [0, 154, 158, 74.60], [0, 159, 163, 77.00],         // Did something change... | Choose roll over and update, | then fix just that line.
-    [0, 164, 165, 80.90], [0, 166, 167, 81.80], [0, 168, 170, 82.75], [0, 171, 181, 83.75],   // Create it. | Split it. | Roll it over. | Now the rest of Kibeti...
-    [0, 182, 188, 87.30],                                                     // Open Kibeti, and set up yours today.
+    [0, 18, 19, 9.25], [0, 20, 24, 10.15],                                    // Step one. | Kibeti builds it for you.
+    [0, 25, 31, 12.40], [0, 32, 43, 15.30],                                   // When you sign up, enter your salary. | Kibeti takes off your taxes...
+    [0, 44, 48, 20.30], [0, 49, 51, 23.35], [0, 52, 59, 24.40],               // Then tell it your rent. | And that's it. | Your budget is ready...
+    [0, 60, 61, 30.10], [0, 62, 64, 31.05],                                   // Step two. | Make it yours.
+    [0, 65, 70, 33.20], [0, 71, 77, 37.00], [0, 78, 83, 38.95],               // Go to Money... | Your rent already has its own line. | But the rest starts under Other.
+    [0, 84, 91, 41.00], [0, 92, 95, 43.85], [0, 96, 105, 46.00],              // So tell Kibeti... | Open Food and Groceries. | Type what you spend on...
+    [0, 106, 112, 50.30], [0, 113, 121, 52.90], [0, 122, 131, 56.40],         // See how Other goes down... | When Other gets to zero... | Now do the same...
+    [0, 132, 139, 62.94],                                                     // Step three. Move it to the next month.
+    [0, 140, 152, 65.94], [0, 153, 162, 70.39],                               // When a new month starts... | One tap...
+    [0, 163, 168, 74.94], [0, 169, 173, 77.59], [0, 174, 178, 79.99],         // Did something change... | Choose roll over and update, | then fix just that line.
+    [0, 179, 187, 83.95], [0, 188, 194, 86.75],                               // And if you ever delete everything... | Auto Budget builds you a new one.
+    [0, 195, 197, 89.35], [0, 198, 201, 90.50], [0, 202, 205, 91.65], [0, 206, 216, 92.85],   // Kibeti builds it. | You make it yours. | Then roll it over. | Now the rest...
+    [0, 217, 223, 96.00],                                                     // Open Kibeti, and finish your budget today.
   ], c => cues.push(c));
 
   // scene cuts on the bar lines
-  const T = { c1: b(3), create: b(4), c2: b(10), split: b(11), c3: b(20), roll: b(21), upd: b(24), recap: b(27), end: b(29), dur: 91.2 };
+  const T = { c1: b(3), create: b(4), c2: b(10), split: b(11), c3: b(21), roll: b(22), upd: b(25), fresh: b(28), recap: b(30), end: b(32), dur: 100.2 };
   const H = .38;
 
   // ---------- building blocks ----------
@@ -150,11 +154,11 @@
       $s.style.background = C.cream;
       const g = mk(`<canvas width="540" height="960" class="abs" style="left:0;top:0;width:1080px;height:1920px;opacity:.045;mix-blend-mode:multiply;pointer-events:none;z-index:60"></canvas>`, $s);
       const gx = g.getContext('2d'), gd = gx.createImageData(540, 960); for (let i = 0; i < gd.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 255; gd.data[i] = gd.data[i + 1] = gd.data[i + 2] = v; gd.data[i + 3] = 255; } gx.putImageData(gd, 0, 0);
-      const EV = {}; for (const s of ['x1_create', 'x2_split', 'x3_roll', 'x3_update']) { const m = await (await fetch(`${window.ROOT}/${s}/meta.json`)).json(); EV[s] = m.events; }
+      const EV = {}; for (const s of ['y1_signup', 'y2_split', 'y3_roll', 'y3_update', 'x1_create']) { const m = await (await fetch(`${window.ROOT}/${s}/meta.json`)).json(); EV[s] = m.events; }
       const mark = (s, n) => EV[s].find(e => e.k === 'mark' && e.name === n).t, tap = (s, n) => EV[s].filter(e => e.k === 'tap')[n], typed = (s, n) => EV[s].filter(e => e.k === 'typed')[n].t;
 
       // progress: three steps along the top, from the first step to the recap
-      N.bar = mk(`<div class="abs" style="left:90px;top:84px;width:900px;display:flex;gap:18px;z-index:50;opacity:0">${['Create', 'Split', 'Roll over'].map((s, i) => `<div style="flex:1"><div style="height:12px;border-radius:9px;background:rgba(30,36,32,.13);overflow:hidden"><div class="fill" style="height:100%;width:0;border-radius:9px;background:${C.green}"></div></div><div class="lab" style="font:600 31px ${F.sup};color:${C.mute};margin-top:10px">${i + 1} · ${s}</div></div>`).join('')}</div>`, $s);
+      N.bar = mk(`<div class="abs" style="left:90px;top:84px;width:900px;display:flex;gap:18px;z-index:50;opacity:0">${['Built for you', 'Make it yours', 'Roll it over'].map((s, i) => `<div style="flex:1"><div style="height:12px;border-radius:9px;background:rgba(30,36,32,.13);overflow:hidden"><div class="fill" style="height:100%;width:0;border-radius:9px;background:${C.green}"></div></div><div class="lab" style="font:600 31px ${F.sup};color:${C.mute};margin-top:10px">${i + 1} · ${s}</div></div>`).join('')}</div>`, $s);
       N.fill = [...N.bar.querySelectorAll('.fill')]; N.lab = [...N.bar.querySelectorAll('.lab')];
 
       // ===== hook: the budget is the slab everything else stands on =====
@@ -163,92 +167,101 @@
       N.h1 = line(N.L0.c, wordsOf('Get it right'), 215, 140); N.h1b = line(N.L0.c, 'in three steps.', 375, 122, { f: F.acc, w: 400, c: C.green, it: true });
       N.slab = mk(`<div class="abs" style="left:110px;top:1390px;width:860px;height:200px;border-radius:52px;background:linear-gradient(135deg,#2F9A4E,${C.emerald});box-shadow:0 50px 120px rgba(20,80,45,.35),inset 0 2px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font:800 92px ${F.main};letter-spacing:-3px;color:#fff;opacity:0">Your budget</div>`, N.L0.c);
       N.feat = FEAT.map(([e, s], i) => mk(`<div class="abs" style="left:${150 + (i % 2) * 400}px;top:${1160 - (i >> 1) * 230}px;width:380px;height:206px;border-radius:44px;${glassCss()};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font:600 40px ${F.sup};color:${C.ink};opacity:0"><span style="font-size:64px;line-height:1">${e}</span>${s}</div>`, N.L0.c));
-      N.three = ['Create it', 'Split “Other”', 'Roll it over'].map((s, i) => mk(`<div class="abs" style="left:140px;top:${640 + i * 235}px;width:800px;height:200px;border-radius:50px;${glassCss()};display:flex;align-items:center;gap:40px;padding:0 44px;box-sizing:border-box;font:800 74px ${F.main};letter-spacing:-2.4px;color:${C.ink};opacity:0"><span style="width:112px;height:112px;border-radius:50%;background:${C.green};color:#fff;display:flex;align-items:center;justify-content:center;font-size:66px;flex:none">${i + 1}</span>${s}</div>`, N.L0.c));
+      N.three = ['Kibeti builds it', 'Make it yours', 'Roll it over'].map((s, i) => mk(`<div class="abs" style="left:140px;top:${640 + i * 235}px;width:800px;height:200px;border-radius:50px;${glassCss()};display:flex;align-items:center;gap:40px;padding:0 44px;box-sizing:border-box;font:800 68px ${F.main};letter-spacing:-2.2px;color:${C.ink};opacity:0"><span style="width:112px;height:112px;border-radius:50%;background:${C.green};color:#fff;display:flex;align-items:center;justify-content:center;font-size:66px;flex:none">${i + 1}</span>${s}</div>`, N.L0.c));
 
       // ===== step openers =====
       N.L1 = layer('linear-gradient(170deg,#F7F4EC 0%,#EAF3E8 100%)', [[C.mint, 1300, 540, 700, .9], [C.sage, 1000, 0, 1600, .5], ['#FFF6E3', 900, 1000, 300, .8]]);
-      N.c1 = stepCard(N.L1, 1, 'Create it.', 'Kibeti does the maths.', C.green);
+      N.c1 = stepCard(N.L1, 1, 'Built for you.', 'when you sign up.', C.green, 138);
       N.L3 = layer('linear-gradient(170deg,#FCF4E2 0%,#F7E7C8 100%)', [['#FFD98A', 1300, 540, 700, .8], [C.peach, 900, 0, 1600, .45], ['#FFF6E3', 900, 1000, 300, .8]]);
-      N.c2 = stepCard(N.L3, 2, 'Make it accurate.', 'Empty out “Other”.', C.goldD, 122);
+      N.c2 = stepCard(N.L3, 2, 'Make it yours.', 'Empty out “Other”.', C.goldD, 138);
       N.L5 = layer('linear-gradient(170deg,#F2F6FA 0%,#FBEBDD 100%)', [[C.sky, 1300, 200, 400, .95], [C.peach, 1200, 900, 1500, .7], ['#FFF1D6', 900, 540, 900, .8]]);
       N.c3 = stepCard(N.L5, 3, 'Roll it over.', 'Same budget, next month.', C.emerald);
 
       // ===== step 1 on the phone =====
       N.L2 = layer('linear-gradient(170deg,#F7F4EC 0%,#EAF3E8 100%)', [[C.mint, 1300, 900, 400], [C.sage, 1000, 0, 1600, .5], ['#FFF6E3', 900, 200, 700, .8]]);
-      N.p1 = await phone(N.L2, 'x1_create'); N.t1 = tapper(N.p1); N.r1 = ringOn(N.p1);
-      N.s1 = says(N.L2, [[T.create, 'Go to Money', 'then Spending plan.', W(0, 26) - .3], [15.1, 'Check your pay', 'and pick your age group.', W(0, 32) - .3], [18.0, 'Taxes come off', 'the rest is split for you.', W(0, 42) - .3], [23.0, 'Look it over', 'and change what’s wrong.', W(0, 49) - .2], [26.6, 'Tap Apply', 'and it’s saved.', 27.7]]);
-      const X1 = 'x1_create', a1 = n => tap(X1, n);
-      N.f1 = timemap([[11.5, .9], [12.9, a1(0).t], [13.6, 3.6], [14.05, a1(1).t], [14.35, 4.9], [14.6, 5.5], [15.3, 6.9], [16.75, a1(2).t], [17.4, 8.7], [18.1, 8.9], [19.25, 11.5], [20.2, 11.72], [21.5, 13.4], [22.3, 14.6], [23.1, 15.9], [23.55, a1(3).t], [24.2, 19.5], [24.4, 19.85], [25.4, 21.3], [26.7, 22.8], [27.35, a1(4).t], [28.0, 24.9], [30.3, 28.0]]);
-      N.k1 = cams([[0, 0, 1, 195, 281], [12.0, 12.8, 1, 195, 520], [13.2, 13.9, 1.05, 195, 510], [14.3, 15.1, 1.05, 195, 390], [17.6, 18.5, 1, 195, 320], [18.9, 19.5, 1.05, 195, 380], [20.0, 20.9, 1, 195, 400], [22.8, 23.4, 1.04, 195, 500], [23.8, 24.5, 1, 195, 300], [25.0, 25.7, 1.05, 195, 340], [26.5, 27.1, 1.03, 195, 540], [27.8, 28.7, 1, 195, 380]]);
+      N.p1 = await phone(N.L2, 'y1_signup'); N.t1 = tapper(N.p1); N.r1 = ringOn(N.p1);
+      N.s1 = says(N.L2, [[T.create, 'Signing up?', 'Enter your salary.', W(0, 29) - .3], [15.0, 'Taxes come off', 'this is what reaches you.', W(0, 38) - .2], [19.95, 'Tell it your rent', 'just one question.', W(0, 48)], [23.2, 'That’s it', 'your budget is ready.', W(0, 52) - .2], [26.0, 'Already split', 'into categories.', W(0, 58) - .1]]);
+      const X1 = 'y1_signup', a1 = n => tap(X1, n);
+      N.f1 = timemap([[11.5, .45], [12.6, 1.4], [13.1, a1(0).t], [13.5, 2.19], [14.2, 3.02], [14.6, 3.8], [14.95, a1(1).t], [15.7, 5.0], [17.1, 6.4], [18.9, 7.5], [19.35, a1(2).t], [19.65, 8.3], [19.68, 25.2], [20.7, 25.8], [21.05, a1(3).t], [21.6, 26.9], [22.2, 27.9], [22.6, a1(4).t], [23.2, 29.2], [23.7, 29.72], [23.73, 34], [26.9, 36.47], [28.0, 38.9], [28.95, a1(5).t], [29.3, 39.8], [30.3, 40.9]]);
+      N.k1 = cams([[0, 0, 1, 195, 281], [14.9, 15.7, 1.04, 195, 300], [19.4, 19.9, 1, 195, 281], [23.1, 23.8, 1, 195, 372], [26.8, 28.0, 1, 195, 515]]);
+      N.few = chip(N.L2, 'a few quick questions later…', C.green);
 
       // ===== step 2 on the phone =====
       N.L4 = layer('linear-gradient(170deg,#FCF5E6 0%,#EEF3E2 100%)', [['#FFDF9C', 1300, 850, 350, .75], [C.mint, 1100, 0, 1600, .6], ['#FFF6E3', 900, 200, 700, .8]]);
       N.green4 = mk(`<div class="abs" style="inset:0;background:radial-gradient(circle at 50% 55%,#CDEBB8 0%,#E6F1E2 65%);opacity:0"></div>`, N.L4.bg);
-      N.p2 = await phone(N.L4, 'x2_split'); N.t2 = tapper(N.p2); N.r2 = ringOn(N.p2);
-      N.s2 = says(N.L4, [[T.split, 'It starts', 'under “Other”.', W(0, 69) - .3], [35.8, 'So say where', 'the money really goes.', W(0, 74) - .3], [39.2, 'Open a category', 'and type your rent.', W(0, 83) - .2], [42.8, 'Then the rest', 'electricity, water, gas.', W(0, 87) - .2], [46.7, 'Watch “Other”', 'go down by itself.', W(0, 94) - .3], [49.5, 'Down to zero?', 'That category is done.', W(0, 103) - .3], [53.8, 'Do the others', 'food, transport, the rest.', W(0, 112) - .3], [57.4, 'Every shilling', 'has a home.', 57.8]]);
-      const X2 = 'x2_split', a2 = n => tap(X2, n), CAT = [2, 3, 6, 8, 9, 11, 12, 15, 16];
-      N.cat = CAT.map((c, i) => [54.6 + i * .29, mark(X2, 'cat_' + c) - .03]);
-      const fA = timemap([[32.4, .4], [35.8, 1.7], [38.9, 2.0], [39.55, a2(0).t], [40.15, 3.95], [40.75, a2(1).t], [41.05, 5.15], [41.45, a2(2).t], [42.2, 7.1], [42.9, 7.5], [43.2, a2(3).t], [43.95, 9.3], [44.4, a2(4).t], [44.95, 11.6], [45.2, a2(5).t], [45.95, 14.2], [48.7, 14.5], [49.15, a2(6).t], [50.3, typed(X2, 4)], [51.4, 17.0], [53.4, 19.6], [53.8, mark(X2, 'closed') - .1], [54.5, mark(X2, 'closed')]]);
-      const fB = steps([[0, mark(X2, 'closed')], ...N.cat]), fC = timemap([[57.2, mark(X2, 'cat_16')], [57.6, 26.3], [57.75, 28.6], [58.25, 29.17], [60.2, 29.17]]);
-      N.f2 = t => t < 54.55 ? fA(t) : t < 57.2 ? fB(t) : fC(t);
-      N.k2 = cams([[0, 0, 1, 195, 440], [36.6, 37.6, 1.05, 195, 410], [39.7, 40.5, 1, 195, 330], [44.7, 45.2, 1, 195, 410], [48.4, 49.1, 1, 195, 520], [49.4, 50.2, 1.05, 195, 470], [53.2, 54.0, 1, 195, 330], [57.2, 57.9, 1, 195, 281]]);
+      N.p2 = await phone(N.L4, 'y2_split'); N.t2 = tapper(N.p2); N.r2 = ringOn(N.p2);
+      N.s2 = says(N.L4, [[T.split, 'Go to Money', 'then Spending plan.', W(0, 68) - .3], [36.75, 'Rent is done', 'it has its own line.', W(0, 75) - .3], [38.75, 'The rest', 'starts under “Other”.', W(0, 81) - .3], [40.8, 'So say where', 'the money really goes.', W(0, 88) - .3], [43.6, 'Open a category', 'like Food & Groceries.', W(0, 93) - .2], [45.8, 'Type it in', 'line by line.', W(0, 101) - .3], [50.1, 'Watch “Other”', 'go down by itself.', W(0, 109) - .3], [52.7, 'Down to zero?', 'That category is done.', W(0, 118) - .3], [56.2, 'Do the others', 'bills, transport, the rest.', W(0, 127) - .3], [60.0, 'Every shilling', 'has a home.', 60.5]]);
+      const X2 = 'y2_split', a2 = n => tap(X2, n), CAT = [1, 3, 6, 8, 9, 11, 12, 15, 16];
+      N.cat = CAT.map((c, i) => [57.2 + i * .29, mark(X2, 'cat_' + c) - .03]);
+      const ty2 = n => typed(X2, n), type2 = n => EV[X2].filter(e => e.k === 'type')[n].t;
+      const fA = timemap([[32.4, .4], [33.3, .9], [34.0, a2(0).t], [34.5, 2.7], [35.0, 3.45], [35.4, a2(1).t], [35.58, 4.12], [35.6, 4.62], [36.2, 5.6], [40.9, 8.6], [44.35, a2(2).t], [45.2, 10.4], [46.2, 11.5], [46.65, a2(3).t], [46.9, type2(0)], [47.3, ty2(0)], [47.55, 14.6], [47.85, a2(4).t], [48.05, type2(1)], [48.4, ty2(1)], [48.6, 17.2], [48.95, a2(5).t], [49.15, type2(2)], [49.55, ty2(2)], [50.0, 20.0], [51.3, 20.2], [51.7, a2(6).t], [51.95, type2(3)], [52.35, ty2(3)], [53.2, 22.7], [55.9, 25.4], [56.2, mark(X2, 'closed') - .1], [56.9, mark(X2, 'closed')]]);
+      const fB = steps([[0, mark(X2, 'closed')], ...N.cat]), fC = timemap([[59.75, mark(X2, 'cat_16')], [59.78, 32.7], [60.6, 33.5], [60.63, 35.5], [61.1, 35.88]]);
+      N.f2 = t => t < 57.1 ? fA(t) : t < 59.75 ? fB(t) : fC(t);
+      N.k2 = cams([[0, 0, 1, 195, 281], [33.0, 33.8, 1, 195, 520], [34.6, 35.2, 1, 195, 470], [35.8, 36.6, 1, 195, 440], [38.7, 39.4, 1.05, 195, 440], [44.7, 45.4, 1, 195, 405], [56.3, 57.0, 1, 195, 350], [59.7, 60.5, 1, 195, 281]]);
       N.meter = mk(`<div class="abs" style="left:150px;top:1580px;width:780px;height:176px;border-radius:44px;${glassCss()};background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.84));padding:28px 42px;box-sizing:border-box;opacity:0;z-index:9">
         <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 40px ${F.sup};color:${C.mute}">Left in “Other”</span><span class="v" style="font:800 58px ${F.main};letter-spacing:-1.5px;color:${C.goldD}"></span></div>
         <div style="height:18px;border-radius:9px;background:rgba(30,36,32,.1);margin-top:18px;overflow:hidden"><div class="b" style="height:100%;border-radius:9px;background:linear-gradient(90deg,${C.gold},#F2A93B)"></div></div></div>`, N.L4.c);
       N.mv = N.meter.querySelector('.v'); N.mb = N.meter.querySelector('.b');
-      const inv = r => { let lo = 40, hi = 52; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (fA(m) < r) lo = m; else hi = m; } return lo; };
-      N.left = [11575, 3575, 2375, 1875, 875, 0].map((v, i) => [i ? inv(typed(X2, i - 1)) : 0, v]);
+      const inv = r => { let lo = 44, hi = 55; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (fA(m) < r) lo = m; else hi = m; } return lo; };
+      N.left = [6500, 5000, 3200, 1000, 0].map((v, i) => [i ? inv(ty2(i - 1)) : 0, v]);
 
       // ===== step 3: the new month =====
       N.L6 = layer('linear-gradient(170deg,#EFF5FA 0%,#FCEBDC 100%)', [[C.sky, 1300, 150, 350, .95], [C.peach, 1200, 950, 1500, .7], ['#FFF1D6', 900, 540, 900, .8]]);
-      N.s3 = says(N.L6, [[T.roll, 'New month?', 'Kibeti asks to roll over.', W(0, 130) - .3], [67.2, 'One tap', 'and January is ready.', W(0, 141) - .3]], C.emerald);
+      N.s3 = says(N.L6, [[T.roll, 'New month?', 'Kibeti asks to roll over.', W(0, 145) - .3], [70.2, 'One tap', 'and January is ready.', W(0, 156) - .3]], C.emerald);
       const leaf = (m, d) => `<div style="height:104px;background:${C.clay};display:flex;align-items:center;justify-content:center;font:600 46px ${F.sup};letter-spacing:7px;color:#fff">${m}</div><div style="height:246px;display:flex;align-items:center;justify-content:center;font:800 190px ${F.main};letter-spacing:-8px;color:${C.ink};background:#fff">${d}</div>`;
       N.cal = mk(`<div class="abs" style="left:365px;top:500px;width:350px;height:350px;perspective:1400px;opacity:0"><div style="position:absolute;inset:0;border-radius:56px;overflow:hidden;box-shadow:0 40px 90px rgba(120,60,20,.22)">${leaf('JANUARY', 1)}</div><div class="top" style="position:absolute;inset:0;border-radius:56px;overflow:hidden;transform-origin:50% 0;backface-visibility:hidden;box-shadow:0 20px 50px rgba(120,60,20,.2)">${leaf('DECEMBER', 31)}</div></div>`, N.L6.c); N.calTop = N.cal.querySelector('.top');
       const ASK = [12, 530, 366, 250];
-      N.ask = await shotFrame(N.L6, 'x3_roll', ASK, 2.35); N.ask.k = 2.35; N.ask.sheen(0, 9); N.t3 = tapper(N.ask);
-      N.p3 = await phone(N.L6, 'x3_roll'); N.same = chip(N.L6, '1 January &nbsp;<b style="color:' + C.green + '">same budget ✓</b>', C.green);
-      N.f3 = timemap([[T.roll - .5, 2.6], [67.0, 5.0], [67.8, tap('x3_roll', 0).t], [68.2, tap('x3_roll', 0).t + .1]]);
+      N.ask = await shotFrame(N.L6, 'y3_roll', ASK, 2.35); N.ask.k = 2.35; N.ask.sheen(0, 9); N.t3 = tapper(N.ask);
+      N.p3 = await phone(N.L6, 'y3_roll'); N.same = chip(N.L6, '1 January &nbsp;<b style="color:' + C.green + '">same budget ✓</b>', C.green);
+      N.f3 = timemap([[T.roll - .5, 2.6], [70.0, 5.0], [70.8, tap('y3_roll', 0).t], [71.2, tap('y3_roll', 0).t + .1]]);
 
       N.L7 = layer('linear-gradient(170deg,#FCF0E4 0%,#EEF4EE 100%)', [[C.peach, 1300, 900, 350, .75], [C.sky, 1000, 0, 1500, .7], ['#FFF1D6', 900, 300, 900, .8]]);
-      N.s4 = says(N.L7, [[T.upd, 'Rent changed?', 'That’s fine.', 73.0], [74.4, 'Roll over', 'and update.', W(0, 157) - .2], [76.8, 'Fix that line', 'and you’re done.', 78.2]], C.emerald);
+      N.s4 = says(N.L7, [[T.upd, 'Rent changed?', 'That’s fine.', 76.0], [77.4, 'Roll over', 'and update.', W(0, 172) - .2], [79.8, 'Fix that line', 'and you’re done.', 81.2]], C.emerald);
       N.rent = mk(`<div class="abs" style="left:190px;top:530px;width:700px;border-radius:52px;${glassCss()};padding:44px 50px;box-sizing:border-box;opacity:0"><div style="font:600 42px ${F.sup};color:${C.mute}">🏠 Rent in January</div><div style="display:flex;align-items:baseline;gap:26px;margin-top:14px;font-family:${F.main};font-weight:800;letter-spacing:-3px"><s style="font-size:62px;color:#A3ABA5">8,000</s><span style="font-size:108px;color:${C.clayD}">8,500</span></div></div>`, N.L7.c);
-      N.ask4 = await shotFrame(N.L7, 'x3_update', ASK, 2.35); N.ask4.k = 2.35; N.ask4.sheen(0, 9); N.t4 = tapper(N.ask4);
-      N.p4 = await phone(N.L7, 'x3_update'); N.t4b = tapper(N.p4);
-      const X4 = 'x3_update'; N.f4 = timemap([[T.upd - .5, 2.4], [74.5, 3.5], [75.4, tap(X4, 0).t], [75.8, tap(X4, 0).t + .1]]);
-      N.f5 = timemap([[75.7, 16.5], [76.85, tap(X4, 3).t], [77.75, typed(X4, 0) + .1], [78.6, 19.5], [78.9, tap(X4, 4).t], [79.7, typed(X4, 1) + .1], [80.0, 22.7], [81.2, 23.6]]);
-      N.k4 = cams([[0, 0, 1.08, 195, 300], [78.1, 78.75, 1, 195, 520], [79.3, 80.0, 1.06, 195, 560]]);
+      N.ask4 = await shotFrame(N.L7, 'y3_update', ASK, 2.35); N.ask4.k = 2.35; N.ask4.sheen(0, 9); N.t4 = tapper(N.ask4);
+      N.p4 = await phone(N.L7, 'y3_update'); N.t4b = tapper(N.p4);
+      const X4 = 'y3_update'; N.f4 = timemap([[T.upd - .5, 2.4], [77.5, 3.5], [78.4, tap(X4, 0).t], [78.8, tap(X4, 0).t + .1]]);
+      N.f5 = timemap([[78.7, 13.2], [79.85, tap(X4, 3).t], [80.75, typed(X4, 0) + .1], [81.6, 17.1], [81.9, tap(X4, 4).t], [82.7, typed(X4, 1) + .1], [83.0, 19.6], [84.2, 21.4]]);
+      N.k4 = cams([[0, 0, 1.08, 195, 300], [81.1, 81.75, 1, 195, 520], [82.3, 83.0, 1.06, 195, 560]]);
+
+      // ===== aside: deleted everything? =====
+      N.L7b = layer('linear-gradient(170deg,#F4F3EE 0%,#E9F1EC 100%)', [[C.sky, 1200, 900, 350, .7], [C.mint, 1100, 50, 1550, .8], ['#FFF6E3', 900, 300, 800, .7]]);
+      N.s5 = says(N.L7b, [[T.fresh, 'Deleted it all?', 'It’s okay.', W(0, 186) - .2], [86.5, 'Auto Budget', 'builds you a new one.', W(0, 190) - .2]]);
+      N.p5 = await phone(N.L7b, 'x1_create'); N.t5 = tapper(N.p5);
+      const X5 = 'x1_create'; N.f6 = timemap([[83.2, 6.95], [84.3, 7.2], [84.7, tap(X5, 2).t], [85.3, 8.7], [86.2, 11.6], [87.0, 14.4], [87.3, 14.55], [87.33, 21.6], [87.7, 22.7], [88.2, tap(X5, 4).t], [88.3, 23.27], [88.32, 24.4], [90.2, 26.2]]);
+      N.k5 = cams([[0, 0, 1, 195, 360], [87.1, 87.6, 1, 195, 500], [88.3, 88.9, 1, 195, 300]]);
 
       // ===== recap =====
       N.L8 = layer('linear-gradient(170deg,#FBF4E6 0%,#F1EBD6 100%)', [[C.goldL, 1300, 540, 1000, .55], [C.mint, 1000, 950, 250, .7], [C.peach, 900, 0, 1700, .3]]);
       N.r8a = line(N.L8.c, wordsOf('Real numbers'), 215, 134); N.r8b = line(N.L8.c, 'for everything else.', 370, 108, { f: F.acc, w: 400, c: C.green, it: true });
       N.r8c = line(N.L8.c, wordsOf('That’s it.'), 215, 140); N.r8d = line(N.L8.c, 'Three steps.', 370, 112, { f: F.acc, w: 400, c: C.green, it: true });
-      N.rows = ['Create it', 'Split it', 'Roll it over'].map((s, i) => mk(`<div class="abs" style="left:140px;top:${640 + i * 235}px;width:800px;height:200px;border-radius:50px;${glassCss()};display:flex;align-items:center;gap:40px;padding:0 44px;box-sizing:border-box;font:800 80px ${F.main};letter-spacing:-2.6px;color:${C.ink};opacity:0"><span class="tk" style="width:112px;height:112px;border-radius:50%;background:${C.green};display:flex;align-items:center;justify-content:center;flex:none"><svg width="64" height="64" viewBox="0 0 64 64"><path d="M14 34 L27 47 L51 19" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span>${s}</div>`, N.L8.c));
+      N.rows = ['Kibeti builds it', 'Make it yours', 'Roll it over'].map((s, i) => mk(`<div class="abs" style="left:140px;top:${640 + i * 235}px;width:800px;height:200px;border-radius:50px;${glassCss()};display:flex;align-items:center;gap:40px;padding:0 44px;box-sizing:border-box;font:800 70px ${F.main};letter-spacing:-2.3px;color:${C.ink};opacity:0"><span class="tk" style="width:112px;height:112px;border-radius:50%;background:${C.green};display:flex;align-items:center;justify-content:center;flex:none"><svg width="64" height="64" viewBox="0 0 64 64"><path d="M14 34 L27 47 L51 19" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span>${s}</div>`, N.L8.c));
 
       // ===== end card =====
       N.L9 = layer('linear-gradient(170deg,#15432B 0%,#0D2B1B 100%)', [[C.emerald, 1300, 540, 700, .9], ['#2B8A55', 900, 1000, 1500, .5], [C.gold, 700, 100, 1700, .18]]);
       N.logo = mk(`<div class="abs" style="left:380px;top:470px;width:320px;height:320px;border-radius:84px;${glassCss(true)};display:flex;align-items:center;justify-content:center"><img src="assets/kibeti_logo.jpg" style="width:250px;height:250px;border-radius:64px"></div>`, N.L9.c);
-      N.e1 = line(N.L9.c, 'Set up your budget', 880, 104, { c: C.cream }); N.e2 = line(N.L9.c, 'today.', 1005, 124, { f: F.acc, w: 400, c: C.goldL, it: true });
+      N.e1 = line(N.L9.c, 'Finish your budget', 880, 104, { c: C.cream }); N.e2 = line(N.L9.c, 'today.', 1005, 124, { f: F.acc, w: 400, c: C.goldL, it: true });
       N.path = mk(`<div class="abs" style="left:540px;top:1240px;transform:translateX(-50%);padding:32px 54px;border-radius:999px;${glassCss(true)};font:600 44px ${F.sup};color:#fff;white-space:nowrap;opacity:0">💰 Money &nbsp;›&nbsp; Spending plan</div>`, N.L9.c);
-      N.TAP = { p1: EV[X1].filter(e => e.k === 'tap'), p2: EV[X2].filter(e => e.k === 'tap').map((e, i) => i === 6 ? { ...e, y2: 470 } : e), ask: tap('x3_roll', 0), ask4: tap(X4, 0), p4: [tap(X4, 3), { ...tap(X4, 4), y2: 478 }] };
+      N.TAP = { p1: EV[X1].filter(e => e.k === 'tap'), p2: EV[X2].filter(e => e.k === 'tap'), ask: tap('y3_roll', 0), ask4: tap(X4, 0), p4: [tap(X4, 3), { ...tap(X4, 4), y2: 490 }], p5: [tap(X5, 2), tap(X5, 4)] };
       N.ty = (e, r) => e.y2 ? lerp(e.y, e.y2, P(r, e.t + .26, .2)) : e.y;
-      await N.ask.at(2.6); await N.ask4.at(2.4); await N.p3.at(14.5); await N.p4.at(16.5); await N.p1.at(.9); await N.p2.at(.4);
+      await N.ask.at(2.6); await N.ask4.at(2.4); await N.p3.at(16); await N.p4.at(13.2); await N.p1.at(.45); await N.p2.at(.4); await N.p5.at(6.95);
 
       // ---- sound: soft, sparse ----
-      Object.values(T).slice(0, 9).forEach(x => cue(x - .5, 'whoosh_soft', -12));
+      Object.values(T).slice(0, 10).forEach(x => cue(x - .5, 'whoosh_soft', -12));
       FEAT.forEach((_, i) => cue(1.0 + i * .28, 'note' + i, -18)); cue(W(0, 7) - .1, 'boom', -17); [0, 1, 2].forEach(i => cue(W(0, 15) - .5 + i * .3, 'pop', -16));
       [T.c1, T.c2, T.c3].forEach(x => cue(x + .1, 'chime', -16));
-      [12.9, 14.05, 16.75, 23.55, 27.35, 39.55, 40.75, 67.8, 75.4].forEach(x => cue(x, 'click', -13)); cue(27.9, 'ding', -15);
-      const keys = (a, z, n) => { for (let i = 0; i < n; i++) cue(lerp(a, z, i / n), 'key', -20); };
-      N.left.slice(1).forEach(([x], i) => { keys(x - .4, x, 4); cue(x + .05, i < 4 ? 'tick' : 'ding1', i < 4 ? -15 : -13); });
-      N.cat.forEach(([x], i) => cue(x, 'note' + (i % 4), -17)); cue(57.7, 'bell', -14);
-      cue(63.35, 'swish', -14); cue(68.4, 'ding', -15); keys(77.3, 77.75, 4); keys(79.3, 79.7, 3); cue(80.0, 'ding1', -15);
-      [[164, 0], [166, 1], [168, 2]].forEach(([w, i]) => cue(W(0, w) + .2, 'note' + i, -13)); cue(T.end + .2, 'pop_hi', -14);
+      [13.1, 14.95, 19.35, 21.05, 22.6, 28.95, 34.0, 35.4, 44.35, 70.8, 78.4, 84.7, 88.2].forEach(x => cue(x, 'click', -13)); cue(23.4, 'ding', -15);
+      const keys = (a, z, n) => { for (let i = 0; i < n; i++) cue(lerp(a, z, i / n), 'key', -20); }; keys(13.5, 14.2, 5); cue(17.1, 'ding1', -16); cue(88.8, 'ding1', -15);
+      N.left.slice(1).forEach(([x], i) => { keys(x - .4, x, 4); cue(x + .05, i < 3 ? 'tick' : 'ding1', i < 3 ? -15 : -13); });
+      N.cat.forEach(([x], i) => cue(x, 'note' + (i % 4), -17)); cue(59.95, 'bell', -14);
+      cue(66.34, 'swish', -14); cue(71.4, 'ding', -15); keys(80.3, 80.75, 4); keys(82.3, 82.7, 3); cue(83.0, 'ding1', -15);
+      [[195, 0], [198, 1], [203, 2]].forEach(([w, i]) => cue(W(0, w) + .2, 'note' + i, -13)); cue(T.end + .2, 'pop_hi', -14);
     },
 
     render: async t => {
       // the step bar
-      const bo = P(t, T.c1, .5) * (1 - P(t, T.recap - .3, .4)); N.bar.style.opacity = bo;
-      [[T.c1, T.c2], [T.c2, T.c3], [T.c3, T.recap]].forEach(([a, z], i) => { N.fill[i].style.width = P(t, a, z - a) * 100 + '%'; N.lab[i].style.color = t >= a - .1 && t < z ? C.ink : C.mute; });
+      const bo = P(t, T.c1, .5) * (1 - P(t, T.fresh - .3, .4)); N.bar.style.opacity = bo;
+      [[T.c1, T.c2], [T.c2, T.c3], [T.c3, T.fresh]].forEach(([a, z], i) => { N.fill[i].style.width = P(t, a, z - a) * 100 + '%'; N.lab[i].style.color = t >= a - .1 && t < z ? C.ink : C.mute; });
 
       film(N.L0, t, 0, T.c1, [540, 960]);
       if (t < T.c1 + H) {
@@ -263,50 +276,51 @@
         N.three.forEach((n, i) => { const k = back(P(t, W(0, 15) - .5 + i * .3, .65), 1.3); n.style.opacity = clamp(k * 2); n.style.transform = `translateX(${(1 - clamp(k)) * 90}px) scale(${lerp(.9, 1, k)})`; });
       }
 
-      film(N.L1, t, T.c1, T.create, [540, 700]); if (t > T.c1 - H && t < T.create + H) N.c1(t, T.c1, W(0, 20) - .3, W(0, 21) + .35);
-      film(N.L3, t, T.c2, T.split, [540, 700]); if (t > T.c2 - H && t < T.split + H) N.c2(t, T.c2, W(0, 61) - .3, W(0, 63) + .2);
-      film(N.L5, t, T.c3, T.roll, [540, 700]); if (t > T.c3 - H && t < T.roll + H) N.c3(t, T.c3, W(0, 119) - .4, W(0, 122) - .2);
+      film(N.L1, t, T.c1, T.create, [540, 700]); if (t > T.c1 - H && t < T.create + H) N.c1(t, T.c1, W(0, 21) - .3, W(0, 23) - .1);
+      film(N.L3, t, T.c2, T.split, [540, 700]); if (t > T.c2 - H && t < T.split + H) N.c2(t, T.c2, W(0, 62) - .3, W(0, 64) + .1);
+      film(N.L5, t, T.c3, T.roll, [540, 700]); if (t > T.c3 - H && t < T.roll + H) N.c3(t, T.c3, W(0, 134) - .4, W(0, 137) - .2);
 
       // ===== 1 create =====
       film(N.L2, t, T.create, T.c2, [540, 1100], .02);
       if (t > T.create - H && t < T.c2 + H) {
         N.s1(t); const r = N.f1(t); N.p1.cam(N.k1(t)); N.p1.place(t, 540, lerp(1180, 1085, ex(P(t, T.create - .2, .9))), 1, 1); await N.p1.at(r);
         N.t1.go(r, N.TAP.p1.map(e => [e.t, ...N.p1.pt(e.x, e.y)]));
-        const R = [[15.5, 16.4, [32, 353, 326, 47]], [19.35, 20.05, [44, 434, 302, 52]], [25.5, 26.6, [246, 297, 108, 34]]].find(q => t > q[0] && t < q[1] + .3);
+        const R = [[17.3, 18.8, [36, 346, 200, 46]], [28.05, 28.7, [20, 552, 350, 34]]].find(q => t > q[0] && t < q[1] + .3);
         if (R) ringAt(N.r1, N.p1, R[2], ex(P(t, R[0], .45)), clamp(P(t, R[0], .2) * 5) * (1 - io(P(t, R[1], .25)))); else N.r1.style.opacity = 0;
+        popChip(N.few, t, 19.7, 21.2, 1560);
       }
 
       // ===== 2 split =====
       film(N.L4, t, T.split, T.c3, [540, 1100], .02);
       if (t > T.split - H && t < T.c3 + H) {
-        N.s2(t); const r = N.f2(t); N.green4.style.opacity = io(P(t, 50.4, 1.2));
-        N.p2.cam(N.k2(t)); N.p2.place(t, 540, lerp(1180, 1085, ex(P(t, T.split - .2, .9))), 1, 2); await N.p2.at(r); N.p2.sheen(t, 57.6);
-        N.t2.go(r, t < 53 ? N.TAP.p2.filter((e, i) => i !== 1 || r < e.t + .1).map(e => [e.t, ...N.p2.pt(e.x, N.ty(e, r))]) : []);
-        const R = [[34.4, 36.3, [219, 593, 66, 25]]].find(q => t > q[0] && t < q[1] + .3);
+        N.s2(t); const r = N.f2(t); N.green4.style.opacity = io(P(t, 52.6, 1.2));
+        N.p2.cam(N.k2(t)); N.p2.place(t, 540, lerp(1180, 1085, ex(P(t, T.split - .2, .9))), 1, 2); await N.p2.at(r); N.p2.sheen(t, 60.2);
+        N.t2.go(r, t < 56 ? N.TAP.p2.map(e => [e.t, ...N.p2.pt(e.x, N.ty(e, r))]) : []);
+        const R = [[37.1, 38.5, [12, 664, 366, 46]], [39.6, 40.9, [25, 410, 200, 24]]].find(q => t > q[0] && t < q[1] + .3);
         if (R) ringAt(N.r2, N.p2, R[2], ex(P(t, R[0], .45)), clamp(P(t, R[0], .2) * 5) * (1 - io(P(t, R[1], .25)))); else N.r2.style.opacity = 0;
         // what is left in "Other", as each amount is typed
         let v = N.left[0][1]; for (let i = 1; i < N.left.length; i++) v = lerp(v, N.left[i][1], io(P(t, N.left[i][0] - .1, .45)));
-        const km = back(P(t, 40.9, .7), 1.3), kz = io(P(t, 52.9, .4)), zero = v < .5, pu = 1 + .035 * Math.sin(Math.PI * P(t, W(0, 93) - .1, .5)) + .05 * Math.sin(Math.PI * P(t, N.left[5][0] + .3, .5));
+        const km = back(P(t, 45.5, .7), 1.3), kz = io(P(t, 55.9, .4)), zero = v < .5, pu = 1 + .035 * Math.sin(Math.PI * P(t, W(0, 109) - .1, .5)) + .05 * Math.sin(Math.PI * P(t, N.left[4][0] + .3, .5));
         N.meter.style.opacity = clamp(km * 2) * (1 - kz); N.meter.style.transform = `translateY(${(1 - clamp(km)) * 80 + kz * 60 + Math.sin(t * .9) * 3}px) scale(${pu})`;
-        N.mv.textContent = zero ? 'KES 0 ✓' : 'KES ' + fmt(v); N.mv.style.color = zero ? C.green : C.goldD; N.mb.style.width = v / 11575 * 100 + '%';
+        N.mv.textContent = zero ? 'KES 0 ✓' : 'KES ' + fmt(v); N.mv.style.color = zero ? C.green : C.goldD; N.mb.style.width = v / 6500 * 100 + '%';
       }
 
       // ===== 3 roll over =====
       film(N.L6, t, T.roll, T.upd, [540, 1100], .03);
       if (t > T.roll - H && t < T.upd + H) {
-        N.s3(t); const sw = 68.25, kx = io(P(t, sw, .45)), kc = back(P(t, T.roll, .8), 1.4);
+        N.s3(t); const sw = 71.25, kx = io(P(t, sw, .45)), kc = back(P(t, T.roll, .8), 1.4);
         N.cal.style.opacity = clamp(kc * 2) * (1 - kx); N.cal.style.transform = `translateY(${Math.sin(t * .9) * 6 - kx * 80}px) scale(${lerp(.8, 1, kc)})`;
-        const kf = io(P(t, 63.35, .8)); N.calTop.style.transform = `rotateX(${kf * 130}deg)`; N.calTop.style.opacity = 1 - clamp((kf - .55) * 4);
-        const ka = ex(P(t, 64.0, .9)); N.ask.place(t, 540, lerp(1520, 1270, ka) - kx * 60, 1 - kx * .08, 3); N.ask.style.opacity = clamp(P(t, 64.0, .4) * 2) * (1 - kx);
+        const kf = io(P(t, 66.34, .8)); N.calTop.style.transform = `rotateX(${kf * 130}deg)`; N.calTop.style.opacity = 1 - clamp((kf - .55) * 4);
+        const ka = ex(P(t, 67.0, .9)); N.ask.place(t, 540, lerp(1520, 1270, ka) - kx * 60, 1 - kx * .08, 3); N.ask.style.opacity = clamp(P(t, 67.0, .4) * 2) * (1 - kx);
         const r = N.f3(t); await N.ask.at(r); N.t3.go(r, [[N.TAP.ask.t, ...N.ask.pt(N.TAP.ask.x, N.TAP.ask.y)]]);
-        const kp = ex(P(t, sw + .1, .8)); N.p3.style.opacity = clamp(P(t, sw + .1, .35) * 1.5); N.p3.cam([1, 195, lerp(281, 330, io(P(t, 69.2, 1.6)))]); N.p3.place(t, 540, lerp(1330, 1085, kp), 1, 4);
-        await N.p3.at(14.5); N.p3.sheen(t, 69.0); popChip(N.same, t, W(0, 142) - .1, 99, 1680);
+        const kp = ex(P(t, sw + .1, .8)); N.p3.style.opacity = clamp(P(t, sw + .1, .35) * 1.5); N.p3.cam([1, 195, lerp(281, 330, io(P(t, 72.2, 1.6)))]); N.p3.place(t, 540, lerp(1330, 1085, kp), 1, 4);
+        await N.p3.at(16); N.p3.sheen(t, 72.0); popChip(N.same, t, W(0, 157) - .1, 99, 1680);
       }
 
       // ===== 3b roll over and update =====
-      film(N.L7, t, T.upd, T.recap, [540, 1100], .03);
-      if (t > T.upd - H && t < T.recap + H) {
-        N.s4(t); const sw = 75.75, kx = io(P(t, sw, .45)), kr = back(P(t, W(0, 151) - .2, .7), 1.4);
+      film(N.L7, t, T.upd, T.fresh, [540, 1100], .03);
+      if (t > T.upd - H && t < T.fresh + H) {
+        N.s4(t); const sw = 78.75, kx = io(P(t, sw, .45)), kr = back(P(t, W(0, 166) - .2, .7), 1.4);
         N.rent.style.opacity = clamp(kr * 2) * (1 - kx); N.rent.style.transform = `translateY(${(1 - clamp(kr)) * 60 - kx * 80 + Math.sin(t * .9) * 5}px) scale(${lerp(.85, 1, kr)})`;
         N.ask4.place(t, 540, lerp(1420, 1270, ex(P(t, T.upd, .9))) - kx * 60, 1 - kx * .08, 5); N.ask4.style.opacity = 1 - kx;
         const r = N.f4(t); await N.ask4.at(r); N.t4.go(r, [[N.TAP.ask4.t, ...N.ask4.pt(N.TAP.ask4.x, N.TAP.ask4.y)]]);
@@ -314,13 +328,20 @@
         N.t4b.go(r5, t > sw + .4 ? N.TAP.p4.map(e => [e.t, ...N.p4.pt(e.x, N.ty(e, r5))]) : []);
       }
 
+      // ===== aside: start fresh =====
+      film(N.L7b, t, T.fresh, T.recap, [540, 1100], .03);
+      if (t > T.fresh - H && t < T.recap + H) {
+        N.s5(t); const r = N.f6(t); N.p5.cam(N.k5(t)); N.p5.place(t, 540, lerp(1180, 1085, ex(P(t, T.fresh - .2, .9))), 1, 7); await N.p5.at(r);
+        N.t5.go(r, N.TAP.p5.map(e => [e.t, ...N.p5.pt(e.x, e.y)]));
+      }
+
       // ===== recap =====
       film(N.L8, t, T.recap, T.end, [540, 960]);
       if (t > T.recap - H && t < T.end + H) {
-        [[164, 0], [166, 1], [168, 2]].forEach(([w, i]) => { const n = N.rows[i], k = back(P(t, W(0, w) - .2, .6), 1.3), kt = io(P(t, W(0, w) + .15, .35)); n.style.opacity = clamp(k * 2);
+        [[195, 0], [198, 1], [203, 2]].forEach(([w, i]) => { const n = N.rows[i], k = back(P(t, W(0, w) - .2, .6), 1.3), kt = io(P(t, W(0, w) + .15, .35)); n.style.opacity = clamp(k * 2);
           n.style.transform = `translateX(${(1 - clamp(k)) * -90}px) scale(${lerp(.9, 1, k)})`; n.querySelector('path').style.strokeDashoffset = 1 - kt; });
-        const s8 = W(0, 171) - .35, k8 = io(P(t, s8, .35)); riseIn(N.r8c, t, T.recap - .1, .7); N.r8c.style.opacity = 1 - k8; fadeUp(N.r8d, t, T.recap + .3, .7, 24); if (k8 > 0) N.r8d.style.opacity = 1 - k8;
-        N.r8a.style.opacity = clamp(P(t, s8 + .15, .2) * 5); riseIn(N.r8a, t, s8 + .2, .7); fadeUp(N.r8b, t, W(0, 174) - .1, .7, 24);
+        const s8 = W(0, 206) - .35, k8 = io(P(t, s8, .35)); riseIn(N.r8c, t, T.recap - .1, .7); N.r8c.style.opacity = 1 - k8; fadeUp(N.r8d, t, T.recap + .3, .7, 24); if (k8 > 0) N.r8d.style.opacity = 1 - k8;
+        N.r8a.style.opacity = clamp(P(t, s8 + .15, .2) * 5); riseIn(N.r8a, t, s8 + .2, .7); fadeUp(N.r8b, t, W(0, 212) - .1, .7, 24);
       }
 
       // ===== end card =====
@@ -328,7 +349,7 @@
       if (t > T.end - H) {
         const kl = back(P(t, T.end, .8), 1.5); N.logo.style.opacity = clamp(kl * 2);
         N.logo.style.transform = `translateY(${Math.sin(t * .9) * 6}px) perspective(1600px) rotateX(${Math.sin(t * .5) * 4}deg) rotateY(${Math.cos(t * .4) * 5}deg) scale(${lerp(.7, 1, kl)})`;
-        fadeUp(N.e1, t, W(0, 182) - .2, .7, 30); fadeUp(N.e2, t, W(0, 188) - .5, .7, 30); { const k = ex(P(t, W(0, 188) - .1, .7)); N.path.style.opacity = k; N.path.style.transform = `translateX(-50%) translateY(${(1 - k) * 30}px)`; }
+        fadeUp(N.e1, t, W(0, 217) - .2, .7, 30); fadeUp(N.e2, t, W(0, 223) - .5, .7, 30); { const k = ex(P(t, W(0, 223) - .1, .7)); N.path.style.opacity = k; N.path.style.transform = `translateX(-50%) translateY(${(1 - k) * 30}px)`; }
       }
       return true;
     },

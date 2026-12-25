@@ -1,17 +1,43 @@
 {
   "id": "ex01_budget",
-  "feature": "Explainer: create a budget, split each category out of Other, move the budget to the next month (plain English)",
+  "feature": "Explainer v2: Kibeti builds the budget at sign-up (the main path), the user splits Other, then rolls it over; starting over with Auto Budget is a short aside",
   "voice": "F",
   "vo": [
-    {"text": "Everything in Kibeti builds on one thing: your budget. Here's how to get it right, in three steps."},
-    {"text": "Step one. Create it. Go to Money, then Spending plan."},
-    {"text": "Check your pay, and choose your age group. Kibeti takes off your taxes, and splits what's left into categories."},
-    {"text": "Tap next. If a number looks wrong, change it. Then tap apply."},
-    {"text": "Step two. Make it accurate. At first, each amount sits under Other. So tell Kibeti where that money really goes."},
-    {"text": "Open Home and Shelter. Type your rent. Then electricity, water, and gas. See how Other goes down by itself?"},
-    {"text": "When Other gets to zero, that category is done. Now do the same for food, transport, and the rest."},
-    {"text": "Step three. Move it to the next month. When a new month starts, Kibeti asks if you want to roll over. One tap, and the same budget is ready for January."},
-    {"text": "Did something change, like your rent? Choose roll over and update, then fix just that line."},
-    {"text": "Create it. Split it. Roll it over. Now the rest of Kibeti has real numbers to work with. Open Kibeti, and set up yours today."}
+    {
+      "text": "Everything in Kibeti builds on one thing: your budget. Here's how to get it right, in three steps."
+    },
+    {
+      "text": "Step one. Kibeti builds it for you."
+    },
+    {
+      "text": "When you sign up, enter your salary. Kibeti takes off your taxes, and shows you what actually reaches you."
+    },
+    {
+      "text": "Then tell it your rent. And that's it. Your budget is ready, already split into categories."
+    },
+    {
+      "text": "Step two. Make it yours. Go to Money, then Spending plan."
+    },
+    {
+      "text": "Your rent already has its own line. But the rest starts under Other. So tell Kibeti where that money really goes."
+    },
+    {
+      "text": "Open Food and Groceries. Type what you spend on vegetables, meat, and household shopping. See how Other goes down by itself?"
+    },
+    {
+      "text": "When Other gets to zero, that category is done. Now do the same for bills, transport, and the rest."
+    },
+    {
+      "text": "Step three. Move it to the next month. When a new month starts, Kibeti asks if you want to roll over. One tap, and the same budget is ready for January."
+    },
+    {
+      "text": "Did something change, like your rent? Choose roll over and update, then fix just that line."
+    },
+    {
+      "text": "And if you ever delete everything and start fresh, Auto Budget builds you a new one."
+    },
+    {
+      "text": "Kibeti builds it. You make it yours. Then roll it over. Now the rest of Kibeti has real numbers to work with. Open Kibeti, and finish your budget today."
+    }
   ]
 }

@@ -358,6 +358,48 @@ module.exports = {
       a.mark('paid'); await a.wait(1500);
     },
   },
+  // Explainer 01 v2 (client, 24 Dec: "the auto budget is now set up automatically at onboarding as the primary path").
+  // y1: a new user signs up (gross 80,000), answers one question (rent 8,000) and Kibeti makes the budget. Saved as h1.
+  y1_signup: {
+    from: 'fresh', save: 'h1', prep: async page => { await page.goto(APP, { waitUntil: 'load' }); await page.waitForTimeout(4500); await login(page); await page.locator('text=Employed (salaried)').first().click(); await page.waitForTimeout(1200); },
+    run: async a => {
+      const c = s => a.page.locator(s).filter({ visible: true }).first().click({ timeout: 8000 });
+      a.mark('salary'); await a.wait(900); await a.type('#kj-qw-gross', '80000', { after: 700 }); a.mark('typed');
+      await a.tap({ sel: '#kj-qw-go' }, { after: 3200 }); a.mark('payslip');
+      await a.tap({ sel: 'button', text: 'Continue' }, { after: 600 });
+      // goals, coach and check-in time: off camera (cut)
+      await c('text=Understand where my money goes'); await c('text=Save more consistently'); await c('#kj-next2'); await a.wait(700); await c('text=This one'); await a.wait(700); await c('text=Beti, Warm'); await a.wait(900);
+      await c('#kj-time-btn-default'); await c('#kj-lockin-btn'); await a.wait(2300); await c('button:has-text("Yes, that’s right")'); await a.wait(4000); await a.name(); await a.wait(6500); a.mark('home'); await a.wait(1000);
+      await a.tap('what’s your rent', { after: 1500 }); a.mark('ask');
+      await a.tap({ sel: '#kbf10 button', text: '8,000' }, { after: 8000 }); a.mark('made'); await a.wait(600);
+      await a.eval(() => document.querySelector('#kbsb>div').scrollTo({ top: 999, behavior: 'smooth' })); await a.wait(1600); a.mark('total');
+      await a.tap({ sel: '#kbsb button', text: 'Continue with this budget' }, { after: 1800 }); a.mark('done');
+    },
+  },
+  y2_split: {
+    from: 'h1', save: 'h3', prep: async page => { await home(page); await page.evaluate(() => { window.kbFirst10Active = () => false; localStorage.setItem('kb_freq_nudge_' + _currentUser.pwd, '1'); }); await page.waitForTimeout(1500); },
+    run: async a => {
+      const line = (c, i) => `#exp-item-${c}-${i} input[inputmode="numeric"]`;
+      a.mark('home'); await a.wait(800); await a.tap({ sel: '#k2-tab-money' }, { after: 1400 }); await a.tap('Spending plan', { after: 3000 }); a.mark('plan'); await a.wait(1500);
+      await a.tap({ sel: '#kb-oa-bar button', text: 'Start with' }, { after: 1500 }); a.mark('open'); await a.wait(700);
+      for (const [i, v, n] of [[0, 1500, 'veg'], [1, 1800, 'meat'], [2, 2200, 'shop'], [3, 1000, 'out']]) { await a.type(line(2, i), String(v), { after: 900 }); a.mark(n); }
+      await a.eval(() => document.activeElement.blur()); await a.wait(2800); a.mark('zero');
+      // the rest, sped up: the same edits a user types, one category at a time, with the list held at the top
+      await a.eval(() => { window._xToast = invToast; window.invToast = () => {}; toggleExpCat(2);
+        window._xTop = () => { const h = document.getElementById('exp-cat-total-1'); if (!h) return; let s = h.parentElement; while (s && !(s.scrollHeight > s.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement; s = s || document.scrollingElement; s.scrollTop += h.getBoundingClientRect().top - 92; }; _xTop(); });
+      await a.wait(1000); a.mark('closed');
+      const put = async (c, l) => a.eval(([c, l]) => { for (const [i, v] of l) { _liveExpAmt(c, i, String(v)); quickSaveExpAmt(c, i, String(v)); } renderExpenses(); _xTop(); }, [c, l]);
+      // Finance & Savings: "Other savings" comes before "Other finance & savings", so the app does not empty the latter by itself; the user clears it (item 12)
+      const rest = [[1, [[1, 1000], [2, 500], [4, 900], [6, 597]]], [3, [[0, 5000], [1, 2100]]], [6, [[0, 1500], [1, 1400]]], [8, [[1, 4000], [2, 1300]]], [9, [[0, 1500], [1, 2000]]], [11, [[3, 2000], [6, 300]]],
+        [12, [[12, 0], [0, 5000], [3, 5000], [11, 580]]], [15, [[0, 5300]]], [16, [[0, 1700]]]];
+      for (const [c, l] of rest) { await put(c, l); await a.wait(520); a.mark('cat_' + c); }
+      await a.eval(() => { window.invToast = window._xToast; }); await put(17, [[0, 1700]]);
+      await a.wait(3800); a.mark('all');
+      a.mark(await a.page.evaluate(() => 'CHECK ' + _personalExpenses.filter(c => !c.tax).reduce((s, c) => s + c.items.reduce((q, i) => q + (+i.amount || 0), 0), 0) + ' other ' + _personalExpenses[1].items[7].amount + '/' + _personalExpenses[2].items[5].amount));
+    },
+  },
+  y3_roll: { from: 'h3', prep: async page => { await page.clock.setSystemTime(new Date('2027-01-01T08:10:00+03:00')); await xmonth(page); }, run: a => module.exports.x3_roll.run(a) },
+  y3_update: { from: 'h3', prep: async page => { await page.clock.setSystemTime(new Date('2027-01-01T08:10:00+03:00')); await xmonth(page); }, run: a => module.exports.x3_update.run(a, '97', false) },
   // Explainer 01 (budget): e1 is an employed user, gross 80,000, just set up, no budget yet, past the "first 5 minutes" checklist
   // (while that checklist is open the app hides the "Split me" reminders).
   x1_create: {
@@ -410,14 +452,14 @@ module.exports = {
   },
   x3_update: {
     from: 'e3', prep: async page => { await page.clock.setSystemTime(new Date('2027-01-01T08:10:00+03:00')); await xmonth(page); },
-    run: async a => {
+    run: async (a, repairs = '375', tip = true) => {
       const line = (c, i) => `#exp-item-${c}-${i} input[inputmode="numeric"]`;
       await a.wait(600); await a.eval(() => { _showMonthRolloverPrompt('2027-01'); }); await a.wait(900); a.mark('prompt'); await a.wait(1500);
       await a.tap({ sel: 'button', text: 'Roll over and update my budget' }, { after: 2600 }); a.mark('income');
       await a.tap({ sel: '.screen.active button', text: 'Spending plan' }, { after: 1800 }); a.mark('plan');
-      await a.tap('Home & Shelter', { after: 1200 }); await a.tapIf({ sel: 'button', text: 'Got it' }, { after: 500 }); a.mark('open');
+      await a.tap('Home & Shelter', { after: 1200 }); if (tip) await a.tapIf({ sel: 'button', text: 'Got it' }, { after: 500 }); a.mark('open');
       await a.type(line(1, 0), '8500', { after: 1500 }); a.mark('rent');
-      await a.type(line(1, 6), '375', { after: 1800 }); a.mark('balanced'); await a.wait(1200);
+      await a.type(line(1, 6), repairs, { after: 1800 }); a.mark('balanced'); await a.wait(1200);
     },
   },
   // Shopping list, part 1: the list written at home (client, 22 Dec 2026). Names and guesses are typed in, one by one, on an
