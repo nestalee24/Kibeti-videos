@@ -1,0 +1,5 @@
+#!/bin/bash
+T=""; a=("$@")
+case "$*" in *"-std=c23"*) T="-march=native -mprefer-vector-width=256 -fno-math-errno -fno-trapping-math -Wno-error";; esac
+if [ -n "$KEEPSYM" ]; then b=(); for x in "${a[@]}"; do case "$x" in -Wl,-s) ;; *) b+=("$x");; esac; done; a=("${b[@]}"); fi
+exec /usr/bin/clang-19 -Qunused-arguments $T -I/home/user/bs/ff8/include -L/home/user/bs/ff8/lib -Wl,-rpath,/home/user/bs/ff8/lib "${a[@]}"

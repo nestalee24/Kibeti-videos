@@ -1,0 +1,164 @@
+/// 31 Days. A Kibeti film: thirty-one ivory dominoes, one last shilling. World, physics and cameras are baked by world.py.
+/// Reads $F31/pack.bin (meshes, maps, materials) and $F31/shots.bin (every exposure: open and close pose of all that moves).
+namespace bloodshot.film31
+
+@derive(Copy)
+priv struct Mat { v: [f32; 32] }
+
+priv struct Film {
+    data: std.bytes.Bytes
+    offs: Vec<u64>
+    mats: Vec<Mat>
+    maps: Vec<bloodshot.Map3D>
+    meshes: Vec<bloodshot.MeshId>
+    panel: bloodshot.MeshId
+    env: bloodshot.Map3D
+}
+
+priv fn f(d: [u8], at: u64) -> f32 { std.f32.from_bits(std.bytes.load_u32_le(d, at)) }
+priv fn u(d: [u8], at: u64) -> u32 { std.bytes.load_u32_le(d, at) }
+priv fn v3at(d: [u8], at: u64) -> bloodshot.V3 { bloodshot.v3(f(d, at), f(d, at + 4), f(d, at + 8)) }
+priv fn pose(d: [u8], at: u64) -> bloodshot.Transform3D {
+    bloodshot.Transform3D { x: v3at(d, at), y: v3at(d, at + 12), z: v3at(d, at + 24), origin: v3at(d, at + 36) }
+}
+priv fn lens(d: [u8], at: u64) -> bloodshot.Camera3D {
+    bloodshot.Camera3D {
+        eye: v3at(d, at), target: v3at(d, at + 12), fov_y_deg: f(d, at + 24), focus_distance: f(d, at + 28)
+        lens_radius: f(d, at + 32), roll_deg: f(d, at + 36)
+    }
+}
+
+impl bloodshot.Painter for Film {
+    fn draw(r: Film, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        v.stack("film", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v =>
+            let d = r.data.view_of()
+            let k = std.num.min((sample.t_ns * 24 + 500_000_000) / 1_000_000_000, r.offs.len() - 1)
+            let at = r.offs[k]
+            let open = lens(d, at)
+            let close = lens(d, at + 40)
+            let g = at + 80
+            let bounds: Option<bloodshot.AirBox3D> = if f(d, g + 40) > 0.0 {
+                .Some(bloodshot.AirBox3D { center: v3at(d, g + 28), half_size: v3at(d, g + 40), feather: 0.35 })
+            } else { .None }
+            let q = bloodshot.Trace3D {
+                spp: u(d, g), bounces: 4u32, denoise_passes: 3u32, exposure: f(d, g + 4), firefly_limit: 10.0, filter_glossy: 0.6
+                hdri: bloodshot.Environment3D { image: r.env, strength: f(d, g + 8), rotation: f(d, g + 12), probability: 0.15 }
+                air: bloodshot.Air3D { bounds: bounds, sigma_s: f(d, g + 16), g: f(d, g + 20), distance: f(d, g + 24), steps: 6u32, variation: 0.0, frequency: 0.55, time_s: f(d, g + 52) }
+            }
+            stage.scene3d.begin_shutter(open, close, q)
+            let nl = u(d, g + 56).to_u64()
+            let ni = u(d, g + 60).to_u64()
+            let p = g + 64 + 12
+            for i in 0..nl {
+                let a = p + i * 64
+                let kind = u(d, a)
+                let c = v3at(d, a + 4)
+                let aim = v3at(d, a + 16)
+                let flux = v3at(d, a + 28)
+                if kind == 1u32 {
+                    let sp = bloodshot.Spot3D { center: c, aim: aim, width: f(d, a + 40), height: f(d, a + 44), inner_deg: f(d, a + 48), outer_deg: f(d, a + 52), scatter: f(d, a + 56) }
+                    stage.scene3d.spot(r.panel, sp.irradiance_at_aim(flux))
+                } else {
+                    let up = if std.f32.abs(aim.y - c.y) > 0.98 * aim.sub(c).length() { bloodshot.v3(1.0, 0.0, 0.0) } else { bloodshot.v3(0.0, 1.0, 0.0) }
+                    stage.scene3d.push_area_light(r.panel, bloodshot.AreaLight {
+                        position: c, target: aim, up: up, width: f(d, a + 40), height: f(d, a + 44), flux: flux, one_sided: true, specular_scale: f(d, a + 48)
+                    })
+                }
+            }
+            p += nl * 64
+            for i in 0..ni {
+                let a = p + i * 112
+                let m = r.mats[u(d, a + 4).to_u64()].v
+                let glow = f(d, a + 8)
+                let maps = r.maps.view_of()
+                let mat = bloodshot.Material3D {
+                    albedo: bloodshot.v3(m[0], m[1], m[2]), roughness: m[3], metallic: m[4], clearcoat: m[5], coat_roughness: m[6], base_ior: m[7]
+                    albedo_map: maps[m[8].to_u64()], normal_map: maps[m[9].to_u64()], roughness_map: maps[m[10].to_u64()], emissive_map: maps[m[11].to_u64()]
+                    emission: bloodshot.v3(m[12] * glow, m[13] * glow, m[14] * glow), normal_strength: m[15], uv_scale: m[16]
+                    metallic_map: maps[m[17].to_u64()], camera_visible: m[18] > 0.5, wetness: m[19]
+                }
+                let id = r.meshes[u(d, a).to_u64()]
+                let o = pose(d, a + 16)
+                let e = pose(d, a + 64)
+                if f(d, a + 12) > 0.5 { stage.scene3d.moving_instance(id, o, e, mat) } else { stage.scene3d.instance(id, o, mat) }
+            }
+            let stock = u(d, g + 64)
+            let base = if stock == 1u32 { bloodshot.gpu.CinemaGrade.kodak_2383_cool() } else if stock == 2u32 { bloodshot.gpu.CinemaGrade.kodak_2383_warm() } else { bloodshot.gpu.CinemaGrade.kodak_5219_35mm() }
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade { bloom_intensity: base.bloom_intensity * f(d, g + 68), vignette: f(d, g + 72), grain_seed: k.to_u32(), ..base })
+        }
+    }
+}
+
+priv fn film() -> bloodshot.Scene<Film> needs { std.sys.Fs, std.sys.Env } fails { bloodshot.Error } {
+    let dir = std.sys.Env.var("F31") ?? "target/f31"
+    let pack = try { std.sys.Fs.read("$dir/pack.bin")? } catch { _ => fail bloodshot.err(bloodshot.ErrorKind.Io, "no pack.bin in $dir") }
+    let shots = try { std.sys.Fs.read("$dir/shots.bin")? } catch { _ => fail bloodshot.err(bloodshot.ErrorKind.Io, "no shots.bin in $dir") }
+    let g = bloodshot.Geometry3D {}
+    let d = pack.view_of()
+    let meshes: Vec<bloodshot.MeshId> = []
+    let maps: Vec<bloodshot.Map3D> = [bloodshot.Map3D {}]
+    let mats: Vec<Mat> = []
+    let env = bloodshot.Map3D {}
+    let nm = u(d, 0).to_u64()
+    let nt = u(d, 4).to_u64()
+    let na = u(d, 8).to_u64()
+    let at = 12u64
+    for _ in 0..nm {
+        let nv = u(d, at).to_u64()
+        let nx = u(d, at + 4).to_u64()
+        at += 8
+        let m = bloodshot.Mesh3D {}
+        for i in 0..nv { let a = at + i * 32; m.vertex(v3at(d, a), v3at(d, a + 12), f(d, a + 24), f(d, a + 28)) }
+        at += nv * 32
+        for i in 0..nx { m.indices.push(u(d, at + i * 4)) }
+        at += nx * 4
+        meshes.push(g.add(move m))
+    }
+    for _ in 0..nt {
+        let w = u(d, at)
+        let h = u(d, at + 4)
+        let kind = u(d, at + 8)
+        let n = u(d, at + 12).to_u64()
+        at += 16
+        let px = d[at..at + n]
+        if kind == 0u32 { maps.push(g.image(w, h, px)?) } else if kind == 1u32 { maps.push(g.normal_image16(w, h, px)?) } else { env = g.hdr(px)? }
+        at += n
+    }
+    for _ in 0..na {
+        let x = Mat { v: [0.0f32; 32] }
+        for j in 0u64..32u64 { x.v[j] = f(d, at + j * 4) }
+        at += 128
+        mats.push(x)
+    }
+    let panel = g.add(bloodshot.Mesh3D.panel())
+    let s = shots.view_of()
+    let nf = u(s, 0).to_u64()
+    let offs: Vec<u64> = []
+    for i in 0..nf { offs.push(u(s, 4 + i * 4).to_u64() * 4) }
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Film")
+    let ns = nf * 1_000_000_000 / 24
+    seq.seek(ns)
+    bloodshot.Scene<Film> {
+        title: "31 Days", duration_ns: ns
+        rig: Film { data: std.bytes.Bytes.from_vec(move shots), offs: move offs, mats: move mats, maps: move maps, meshes: move meshes, panel: panel, env: env }
+        geometry: move g
+        spec: bloodshot.CanvasSpec { width_px: bloodshot.EvenPx(1080u32), height_px: bloodshot.EvenPx(1920u32), fps: bloodshot.Fps(24u32), ..bloodshot.CanvasSpec.hd1080p60() }
+        tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        let params = try { bloodshot.FilmParams.parse(std.os.args())? } catch { e => return cli.report(e) }
+        try {
+            params.apply_cli_overrides()?
+            match params.finish()? {
+                .Some(opts) => bloodshot.run_scene_cli(film()?, opts)
+                .None => 0u8
+            }
+        } catch {
+            e => { std.sys.Stdio.eprintln("31 Days: ${e.detail}"); 1u8 }
+        }
+    }
+}

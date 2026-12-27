@@ -1,0 +1,218 @@
+diff --git a/src/linux/trace/filter.c b/src/linux/trace/filter.c
+index 0ab6cc6..d8805af 100644
+--- a/src/linux/trace/filter.c
++++ b/src/linux/trace/filter.c
+@@ -246,3 +246,52 @@ void pt_filter(const Exposure *e,V4 *tmp) {
+   }
+   if (from!=e->output) memcpy(e->output,from,n*sizeof(V4));
+ }
++
++// Local addition (Kibeti film): run Intel Open Image Denoise on the split plate
++// instead of the a-trous passes when BLOODSHOT_OIDN_LIB names the library.
++#include <dlfcn.h>
++#include <pthread.h>
++#include <stdio.h>
++#include <stdlib.h>
++static struct { void *dev; void *(*newf)(void*,const char*); void (*img)(void*,const char*,void*,int,size_t,size_t,size_t,size_t,size_t);
++  void (*fb)(void*,const char*,bool); void (*fi)(void*,const char*,int); void (*fc)(void*); void (*fx)(void*); void (*fr)(void*); int (*err)(void*,const char**); } O;
++static pthread_once_t oidn_once=PTHREAD_ONCE_INIT;
++static void oidn_open(void) {
++  const char *lib=getenv("BLOODSHOT_OIDN_LIB");
++  if (!lib || !*lib) return;
++  void *h=dlopen(lib,RTLD_NOW);
++  if (!h) { fprintf(stderr,"oidn: %s\n",dlerror()); return; }
++  void *(*nd)(int)=dlsym(h,"oidnNewDevice"); void (*cd)(void*)=dlsym(h,"oidnCommitDevice");
++  O.newf=dlsym(h,"oidnNewFilter"); O.img=dlsym(h,"oidnSetSharedFilterImage"); O.fb=dlsym(h,"oidnSetFilterBool"); O.fi=dlsym(h,"oidnSetFilterInt");
++  O.fc=dlsym(h,"oidnCommitFilter"); O.fx=dlsym(h,"oidnExecuteFilter"); O.fr=dlsym(h,"oidnReleaseFilter"); O.err=dlsym(h,"oidnGetDeviceError");
++  void *d=nd(1); cd(d); O.dev=d;
++}
++bool pt_oidn_on(void) { pthread_once(&oidn_once,oidn_open); return O.dev!=NULL; }
++bool pt_oidn(Exposure *e) {
++  if (!pt_oidn_on()) return false;
++  size_t n=(size_t)e->width*e->height,w=e->width,h=e->height;
++  if (e->has_glossy && e->glossy) for (size_t i=0;i<n;i++) e->output[i].xyz+=e->glossy[i].xyz;
++  float *g=malloc(n*6*sizeof(float)),*r=malloc(n*3*sizeof(float));
++  if (!g || !r) { free(g); free(r); return false; }
++  size_t bad_px=0;
++  for (size_t i=0;i<n;i++) {
++    Guide q=e->guide[i]; V t=q.tint,m=q.normal;
++    if (q.id==UINT32_MAX) { t=rgb(0); m=rgb(0); }
++    if (!finite3(t)) t=rgb(.5f);
++    if (!finite3(m)) m=rgb(0);
++    if (!finite3(e->output[i].xyz)) { bad_px++; e->output[i].xyz=i?e->output[i-1].xyz:rgb(0); }
++    g[6*i]=sat(t.x); g[6*i+1]=sat(t.y); g[6*i+2]=sat(t.z); g[6*i+3]=m.x; g[6*i+4]=m.y; g[6*i+5]=m.z;
++  }
++  if (bad_px) fprintf(stderr,"oidn: mended %zu broken pixels\n",bad_px);
++  void *f=O.newf(O.dev,"RT");
++  O.img(f,"color",e->output,3,w,h,0,sizeof(V4),w*sizeof(V4));
++  O.img(f,"albedo",g,3,w,h,0,24,w*24);
++  O.img(f,"normal",g,3,w,h,12,24,w*24);
++  O.img(f,"output",r,3,w,h,0,12,w*12);
++  O.fb(f,"hdr",true); O.fc(f); O.fx(f); O.fr(f);
++  const char *m=NULL; int bad=O.err(O.dev,&m);
++  if (bad) fprintf(stderr,"oidn: %s\n",m?m:"error");
++  else for (size_t i=0;i<n;i++) e->output[i].xyz=v3(r[3*i],r[3*i+1],r[3*i+2]);
++  free(g); free(r);
++  return !bad;
++}
+diff --git a/src/linux/trace/integrate.c b/src/linux/trace/integrate.c
+index 8dccf1f..d4d51fd 100644
+--- a/src/linux/trace/integrate.c
++++ b/src/linux/trace/integrate.c
+@@ -512,7 +512,7 @@ static inline __attribute__((always_inline)) void pixels(void *ptr,unsigned y,bo
+     e->output[pixel]=total;
+     if (e->guide) {
+       if (e->budget) { mixed|=e->guide[pixel].id!=guide.id; guide=e->guide[pixel]; }
+-      if (mixed) { guide.id=Mixed; guide.tint=rgb(1); }
++      if (mixed) { guide.id=Mixed; if (!pt_oidn_on()) guide.tint=rgb(1); }
+       e->guide[pixel]=guide;
+     }
+   }
+@@ -639,7 +639,7 @@ const char *pt_render(Scene *s,unsigned w,unsigned h,const float *backdrop,float
+   error=c[BS_CAM_HISTORY_COUNT] ? pt_temporal(s,&e,tmp) : pt_raw(s,&e);
+   if (error) goto done;
+   if (aov.mask && (error=pt_aov_write(&aov,e.guide,(uint32_t)c[BS_CAM_SAMPLE_TICK]))) goto done;
+-  if (filter_here) pt_filter(&e,tmp);
++  if (filter_here && !pt_oidn(&e)) pt_filter(&e,tmp);
+   if ((error=pt_photons(&e))) goto done;
+   if ((error=pt_shafts(&e))) goto done;
+   for (size_t j=0;j<n;j++) {
+diff --git a/src/linux/trace/maps.c b/src/linux/trace/maps.c
+index e284b0d..ddd88b5 100644
+--- a/src/linux/trace/maps.c
++++ b/src/linux/trace/maps.c
+@@ -431,14 +431,14 @@ V pt_tex(const Maps *m,float ref,bool color,V2 uv,V2 dx,V2 dy) {
+   // texel space. Integrate the long one; only prefilter to the short one.
+   float xx=a.x*a.x+b.x*b.x,xy=a.x*a.y+b.x*b.y,yy=a.y*a.y+b.y*b.y;
+   float d=sqrtf(sq(xx-yy)+4*xy*xy),large=.5f*(xx+yy+d);
+-  float major=sqrtf(large),minor=hi(hi(1,major/16),sqrtf(hi(0,.5f*(xx+yy-d))));
++  float major=sqrtf(large),minor=hi(hi(1,major/5),sqrtf(hi(0,.5f*(xx+yy-d))));
+   if (!isfinite(major) || !isfinite(uv.x) || !isfinite(uv.y)) return p->pixels[p->levels-1][0];
+   if (fabsf(uv.x)>16000) uv.x=mode%3==1 ? sat(uv.x) : fmodf(uv.x,2);
+   if (fabsf(uv.y)>16000) uv.y=mode/3==1 ? sat(uv.y) : fmodf(uv.y,2);
+   if (major<=1) return sample(p,mode,0,uv);
+   float lod=log2f(minor);
+   if (lod>=p->levels-1) return p->pixels[p->levels-1][0];
+-  unsigned l=(unsigned)lod,n=(unsigned)bound(ceilf(major/minor-.05f),1,16);
++  unsigned l=(unsigned)lod,n=(unsigned)bound(ceilf(major/minor-.05f),1,5);
+   V2 axis=xx>yy ? (V2){large-yy,xy} : (V2){xy,large-xx};
+   axis*=major/(hi(1.e-15f,sqrtf(axis.x*axis.x+axis.y*axis.y))*size);
+   V sum=rgb(0);
+diff --git a/src/linux/trace/math3.h b/src/linux/trace/math3.h
+index 91b2991..006ef32 100644
+--- a/src/linux/trace/math3.h
++++ b/src/linux/trace/math3.h
+@@ -1,3 +1,4 @@
++// fast build for this machine
+ // Vector algebra for the Linux reference path. Only explicitly packed scalar
+ // arrays cross the FFI or are uploaded; float3 here is 16-byte aligned.
+ #pragma once
+diff --git a/src/linux/trace/shafts.c b/src/linux/trace/shafts.c
+index 825fa84..ec0005b 100644
+--- a/src/linux/trace/shafts.c
++++ b/src/linux/trace/shafts.c
+@@ -3,6 +3,8 @@
+ // This is a separate, half-resolution pass. Extinction on both the surface
+ // estimator and the air-light connector is still evaluated at full fidelity.
+ #include "air.h"
++#include <stdlib.h>
++#include <string.h>
+ typedef struct {
+   Exposure *e;
+   Lens lens;
+@@ -82,7 +84,7 @@ static void shoot(void *ptr,unsigned y) {
+   const World *w=f->e->world;
+   for (unsigned x=0;x<f->w;x++) {
+     unsigned i=y*f->w+x;
+-    Ray r={f->lens.eye,unit(axis_ray(f->lens,x*2+.5f,y*2+.5f,f->e->width,f->e->height))};
++    Ray r={f->lens.eye,unit(axis_ray(f->lens,x*4+1.5f,y*4+1.5f,f->e->width,f->e->height))};
+     Hit h=pt_hit(w,r,.5f,Primary,0,w->c[BS_CAM_AIR_DISTANCE]);
+     Chord chord=pt_chord(w->c,r,h.t);
+     V v=rgb(0);
+@@ -91,34 +93,36 @@ static void shoot(void *ptr,unsigned y) {
+     f->fog[i]=(V4){v.x,v.y,v.z,h.t};
+   }
+ }
++// Local change (Kibeti film): haze is soft, so trace it at a quarter of the size, blur it wide and lay it back smoothly.
++// That removes its grain and the hard outlines it left round out-of-focus things.
++static void soften(V4 *f,int w,int h,int r) {
++  V4 *t=malloc(sizeof(V4)*(size_t)(w>h ? w : h));
++  if (!t) return;
++  for (int pass=0;pass<3;pass++) {
++    for (int y=0;y<h;y++) {
++      V4 *a=f+(size_t)y*w,s={0};
++      for (int i=-r;i<=r;i++) s+=a[i<0 ? 0 : i>=w ? w-1 : i];
++      for (int x=0;x<w;x++) { t[x]=s/(2*r+1); s+=a[x+r+1>=w ? w-1 : x+r+1]-a[x-r<0 ? 0 : x-r]; }
++      memcpy(a,t,sizeof(V4)*(size_t)w);
++    }
++    for (int x=0;x<w;x++) {
++      V4 s={0};
++      for (int i=-r;i<=r;i++) s+=f[(size_t)(i<0 ? 0 : i>=h ? h-1 : i)*w+x];
++      for (int y=0;y<h;y++) { t[y]=s/(2*r+1); s+=f[(size_t)(y+r+1>=h ? h-1 : y+r+1)*w+x]-f[(size_t)(y-r<0 ? 0 : y-r)*w+x]; }
++      for (int y=0;y<h;y++) f[(size_t)y*w+x]=t[y];
++    }
++  }
++  free(t);
++}
+ static void composite(void *ptr,unsigned y) {
+   Fog *f=ptr;
+   Exposure *e=f->e;
+-  const float *c=e->world->c;
++  float v=bound(y/4.f-.375f,0,f->h-1.f); unsigned b=(unsigned)v,b1=b+1<f->h ? b+1 : b; v-=b;
+   for (unsigned x=0;x<e->width;x++) {
+-    V sum=rgb(0);
+-    float mass=0;
+-    if (!c[BS_CAM_AIR_BILATERAL]) sum=f->fog[f->w*(y/2)+x/2].xyz;
+-    else {
+-      Ray ray={f->lens.eye,unit(axis_ray(f->lens,x+.5f,y+.5f,e->width,e->height))};
+-      Hit h=pt_hit(e->world,ray,.5f,Primary,0,c[BS_CAM_AIR_DISTANCE]);
+-      for (int j=-2;j<=2;j++)
+-        for (int i=-2;i<=2;i++) {
+-        int a=(int)x/2+i,b=(int)y/2+j;
+-        if (a<0 || b<0 || a>=(int)f->w || b>=(int)f->h) continue;
+-        V4 value=f->fog[b*f->w+a];
+-        float range=hi(.001f,.035f*h.t);
+-        float k=exp2f(-.44f*(sq(a-.5f*x)+sq(b-.5f*y))-sq((h.t-value.w)/range));
+-        sum+=k*value.xyz;
+-        mass+=k;
+-      }
+-      if (mass>1.e-7f) sum/=mass;
+-      else {
+-        Chord chord=pt_chord(c,ray,h.t);
+-        if (chord.start<chord.end) sum=scatter(e->world,ray,chord,hash32(y*e->width+x));
+-      }
+-    }
+-    e->output[y*e->width+x].xyz+=sum*c[BS_CAM_EXPOSURE];
++    float u=bound(x/4.f-.375f,0,f->w-1.f); unsigned a=(unsigned)u,a1=a+1<f->w ? a+1 : a; u-=a;
++    V4 p=f->fog[(size_t)b*f->w+a]*(1-u)+f->fog[(size_t)b*f->w+a1]*u,q=f->fog[(size_t)b1*f->w+a]*(1-u)+f->fog[(size_t)b1*f->w+a1]*u;
++    V4 s=p*(1-v)+q*v;
++    e->output[y*e->width+x].xyz+=s.xyz*e->world->c[BS_CAM_EXPOSURE];
+   }
+ }
+ const char *pt_shafts(Exposure *e) {
+@@ -128,10 +132,12 @@ const char *pt_shafts(Exposure *e) {
+   for (unsigned j=0;j<w->light_count;j++)
+     active|=w->objects[w->lights[j]].m.lamp.x>0;
+   if (!active) return NULL;
+-  Fog fog={.e=e,.lens=pt_lens(w->c,.5f),.w=(e->width+1)/2,.h=(e->height+1)/2};
++  Fog fog={.e=e,.lens=pt_lens(w->c,.5f),.w=(e->width+3)/4,.h=(e->height+3)/4};
+   fog.fog=malloc(sizeof(V4)*fog.w*fog.h);
+   if (!fog.fog) return "cannot allocate air scattering pass";
+   bs_rows(fog.h,shoot,&fog);
++  int r=(int)(fog.w/70.f+.5f);
++  soften(fog.fog,(int)fog.w,(int)fog.h,r<1 ? 1 : r);
+   bs_rows(e->height,composite,&fog);
+   free(fog.fog);
+   return NULL;
+diff --git a/src/linux/trace/transport.h b/src/linux/trace/transport.h
+index 3a4107b..17eb16b 100644
+--- a/src/linux/trace/transport.h
++++ b/src/linux/trace/transport.h
+@@ -142,5 +142,7 @@ V pt_visibility_from(const World *w,V p,V d,float length,float time,float start,
+ V pt_visibility(const World *w,V p,V d,float length,float time);
+ V pt_direct(const World *w,const Surface *s,const Lobes *l,float time,Net n,unsigned depth,bool last,V *diff_out);
+ const char *pt_photons(Exposure *exp);
++bool pt_oidn_on(void);
++bool pt_oidn(Exposure *e); // local addition: Open Image Denoise, BLOODSHOT_OIDN_LIB=<libOpenImageDenoise.so>
+ void pt_filter(const Exposure *exp,V4 *temp);
+ #pragma GCC visibility pop
