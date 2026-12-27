@@ -14,8 +14,9 @@ The picture is path traced with [Bloodshot](https://github.com/anomalyco/bloodsh
 | `film31.blood` | the Bloodshot film that plays that data |
 | `vo_trailer.py`, `vo31.json` | the narrator |
 | `score.py` | orchestra, sound effects, narrator, mix |
+| `steady.py` | removes shimmer by averaging neighbouring frames along the motion |
 | `finish.py` | joins the pieces, adds lettering and sound |
 | `engine/` | local changes made to Bloodshot (cleaner noise removal, soft haze) and the build and render scripts |
 
-Order: `tex.py` → `bake.py` → `world.py` → `engine/build.sh` → `engine/full.sh` → `score.py` → `finish.py`.
+Order: `tex.py` → `bake.py` → `world.py` → `engine/build.sh` → `engine/full.sh` → `steady.py` → `score.py` → `finish.py`.
 The baked data and textures (about 1 GB) are rebuilt by these scripts and are not stored here.
