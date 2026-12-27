@@ -9,7 +9,7 @@ ss = lambda x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, x)))
 LINES = [('KIBETI PRESENTS', 2, 36, 'Outfit', 44, 500, .490, (.34, .46), (255, 246, 228)),
          ('One salary.', 262, 312, 'Outfit', 68, 500, .792, (.0, .015), (255, 250, 240)),
          ('And every month', 736, 780, 'Outfit', 68, 500, .792, (.0, .015), (255, 250, 240)), ('ends the same way.', 780, 826, 'Outfit', 68, 500, .792, (.0, .015), (255, 250, 240)),
-         ('Unless', 900, 924, 'Outfit', 68, 500, .792, (.0, .015), (255, 250, 240)), ('you change the ending.', 926, 990, 'Outfit', 68, 500, .792, (.0, .015), (255, 250, 240)),
+         ('Unless', 900, 924, 'Outfit', 68, 500, .628, (.0, .015), (255, 250, 240)), ('you change the ending.', 926, 990, 'Outfit', 68, 500, .628, (.0, .015), (255, 250, 240)),
          ('GIVE EVERY SHILLING', 1244, 1343, 'Outfit', 50, 600, .600, (.10, .125), (255, 240, 212)), ('A PLAN', 1250, 1343, 'Outfit', 50, 600, .640, (.10, .125), (255, 240, 212)),
          ('COMING SOON', 1288, 1343, 'Outfit', 34, 500, .706, (.42, .50), (232, 190, 110))]
 def draw(txt, f, size, sp, col, y):
@@ -30,6 +30,6 @@ if __name__ == '__main__':
         lst = W_ + '/seg/list.txt'; open(lst, 'w').write(''.join(f"file '{p}'\n" for p in sorted(glob.glob(W_ + '/seg/[0-9]*.mp4')))); inp = ['-f', 'concat', '-safe', '0', '-i', lst]
     else: inp = ['-i', PIC]
     r = subprocess.Popen(['ffmpeg', '-v', 'error', *inp, '-vf', f'fps={FPS},scale={W}:{H}:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
-    w = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', SND, '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', CRF, '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-t', str(N / FPS), '-movflags', '+faststart', OUT], stdin=subprocess.PIPE); n = 0
+    w = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', SND, '-vf', 'noise=c0s=3:c0f=t+u,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', CRF, '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-t', str(N / FPS), '-movflags', '+faststart', OUT], stdin=subprocess.PIPE); n = 0
     while (b := r.stdout.read(W * H * 3)): img = np.frombuffer(b, np.uint8).reshape(H, W, 3).copy(); w.stdin.write(overlay(img, n).tobytes()); n += 1
     w.stdin.close(); w.wait(); print(n, 'frames')
