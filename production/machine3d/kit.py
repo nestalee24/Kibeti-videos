@@ -98,7 +98,7 @@ class Bake:
     def __init__(s): s.o = []; s.hide = []; s.const = set(); s.vals = []
     def add(s, *obs): s.o += [o for o in obs if o not in s.o]; return obs[0]
     def hideable(s, *obs): s.hide += [o for o in obs if o not in s.hide]
-    def run(s, pose, f0, f1):
+    def run(s, pose, f0, f1, loop=None):
         import numpy as np
         fr = list(range(f0, f1 + 1)); A = np.zeros((len(s.o), 9, len(fr))); H = np.zeros((len(s.hide), len(fr))); V = np.zeros((len(s.vals), len(fr)))
         for k, f in enumerate(fr):
@@ -106,6 +106,15 @@ class Bake:
             for i, o in enumerate(s.o): A[i, :, k] = (*o.location, *o.rotation_euler, *o.scale)
             for i, o in enumerate(s.hide): H[i, k] = o.hide_render
             for i, (idb, path, ob, at) in enumerate(s.vals): V[i, k] = getattr(ob, at)
+        # at the loop's two ends everything jumps back one period: carry the motion straight on instead, or the blur would mix the last picture with the first
+        cst = [i for i, o in enumerate(s.o) if o in s.const]
+        def on(M, a, b): n = 2 * M[..., a] - M[..., b]; return n
+        for k, f in enumerate(fr):
+            if loop and f >= loop and k >= 2: A[:, :, k] = on(A, k - 1, k - 2); A[cst, :, k] = A[cst, :, k - 1]; H[:, k] = H[:, k - 1]; V[:, k] = on(V, k - 1, k - 2)
+        if loop and f0 == 0:
+            a = on(A, 0, 1); a[cst] = A[cst, :, 0]
+            fr.insert(0, -1); A = np.concatenate([a[:, :, None], A], 2); H = np.concatenate([H[:, :1], H], 1); V = np.concatenate([on(V, 0, 1)[:, None], V], 1)
+        if loop: pose(min(f1, loop - 1) / FPS)          # things that never move in this range get no curve: leave them where they belong before the jump
         def curve(idb, path, ix, y, const=False):
             if not idb.animation_data: idb.animation_data_create()
             ad = idb.animation_data

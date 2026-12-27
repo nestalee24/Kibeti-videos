@@ -14,7 +14,7 @@ if mode == 'stills':
     r.use_motion_blur = False; print('built', round(time.time() - t0, 1), flush=True)
     for t in map(float, sys.argv[5:]): pose(t); r.filepath = f'{out}/{t:05.2f}.jpg'; k = time.time(); bpy.ops.render.render(write_still=True); print('STILL', t, round(time.time() - k, 1), flush=True)
 else:
-    f0, f1 = int(sys.argv[5]), int(sys.argv[6]); st = int(sys.argv[7]) if len(sys.argv) > 7 else 1; r.use_motion_blur = True; r.motion_blur_shutter = .5; B.run(pose, max(0, f0 - 1) if f0 else 0, f1 + 1); print('baked', round(time.time() - t0, 1), flush=True)
+    f0, f1 = int(sys.argv[5]), int(sys.argv[6]); st = int(sys.argv[7]) if len(sys.argv) > 7 else 1; r.use_motion_blur = True; r.motion_blur_shutter = .5; B.run(pose, max(0, f0 - 1) if f0 else 0, f1 + 1, T * FPS); print('baked', round(time.time() - t0, 1), flush=True)
     for f in range(f0, f1, st):
         p = f'{out}/{f:04d}.png'
         if not os.path.exists(p): shoot(f, p[:-4] + '.tmp.png'); os.rename(p[:-4] + '.tmp.png', p)
