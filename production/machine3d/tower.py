@@ -237,7 +237,7 @@ def machine(K):
         a = 0.; tt = clamp(t, 7.3, 10.6); a = 5.2 * (tt - 7.3) - .35 * sin(2 * pi * 4 * tt) / 4; g1.rotation_euler = (0, a, 0); g2.rotation_euler = (0, -a * 10 / 7 + .2, 0); face.scale = (1 + .05 * run * sin(2 * pi * 2 * t) + .06 * pops,) * 3
         for i, b in enumerate(bulbs): b.default_value = .06 + 3.2 * run * (int(t * 8) % 4 == i) + 2 * exp(-5 * max(0, t - 10)) * (t > 10)
         sp.scale = (1 + .3 * pops,) * 3; sp.rotation_euler = (0, .1 * pops, 0)
-        for i, p in enumerate(puffs): u = t - 7.5 - .375 * i; p.hide_render = not 0 < u < 1.2; s_ = (.4 + 1.1 * P(u, 0, .5)) * (1 - P(u, .6, .6)) + .01; p.location = (.55 + .35 * sin(i * 2 + u * 2) - .4 * u, .5, -14.9 + 2.0 * u); p.scale = (s_,) * 3
+        for i, p in enumerate(puffs): u = t - 7.5 - .375 * i; p.hide_render = not 0 < u < 1.2; s_ = (.4 + 1.1 * P(u, 0, .5)) * (1 - P(u, .6, .6)) + .01; p.location = (.55 + .12 * sin(i * 2 + u * 2) * min(1, max(u, 0) * 3) - 2.1 * max(u, 0) ** 1.3, .5, -14.9 + 1.5 * P(u, 0, 1.2)); p.scale = (s_,) * 3
         h = hero(clamp(t, 6, 7.4)); kitty(t, (h['x'], h['z']) if t < 8.8 else (-2, -20), io(t, 6.3, .4), bump(t, 8., .15))
     ev(7.45, 'gulp_in', 0, .5)
     for i in range(12): ev(7.5 + .125 * i, 'tick' if i % 2 else 'tock', -6 if i % 4 else -2, .2, n=i % 4)
