@@ -3,7 +3,7 @@ import sys, os, math, subprocess, numpy as np, cv2; from multiprocessing import 
 from grade import grade, load; from shots import SHOTS, NF
 FD = '/mnt/skills/examples/canvas-design/canvas-fonts/'; ss = lambda x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, x)))
 # words, first and last frame, font, size, centre height, fill, glow, way in, letter spacing
-TEXT = [('PAYDAY!', 3, 38, 'EricaOne-Regular', 208, .150, (255, 246, 190), (255, 150, 20), 'slam', 0), ('GONE BY', 256, 289, 'EricaOne-Regular', 150, .105, (255, 255, 255), (20, 30, 60), 'cut', 0), ('THE 5TH.', 266, 289, 'EricaOne-Regular', 190, .190, (255, 255, 255), (20, 30, 60), 'cut', 0),
+TEXT = [('PAYDAY!', 3, 38, 'EricaOne-Regular', 184, .150, (255, 246, 190), (255, 150, 20), 'slam', 0), ('GONE BY', 256, 289, 'EricaOne-Regular', 150, .105, (255, 255, 255), (20, 30, 60), 'cut', 0), ('THE 5TH.', 266, 289, 'EricaOne-Regular', 190, .190, (255, 255, 255), (20, 30, 60), 'cut', 0),
         ('WAIT.', 364, 396, 'EricaOne-Regular', 260, .150, (255, 255, 255), (20, 220, 90), 'slam', 0), ('GIVE IT', 402, 438, 'EricaOne-Regular', 190, .120, (255, 255, 255), (20, 220, 90), 'slam', 0), ('A PLAN.', 412, 438, 'EricaOne-Regular', 230, .220, (190, 255, 200), (20, 220, 90), 'slam', 0),
         ('GIVE EVERY SHILLING A PLAN', 610, 654, 'Outfit-Bold', 54, .822, (255, 255, 255), (0, 0, 0), 'rise', .06), ('COMING SOON', 620, 654, 'Outfit-Bold', 36, .866, (150, 255, 180), (0, 0, 0), 'rise', .42)]
 C = {}
