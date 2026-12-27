@@ -6,11 +6,11 @@ def load(p):
     for part in OpenEXR.File(p, separate_channels=True).parts:
         for n, c in part.channels.items(): ch[n] = c.pixels
     g = lambda s: next(v for k, v in ch.items() if k.endswith(s)); rgb = np.stack([g('Combined.' + c) for c in 'RGB'], -1).astype(np.float32); m = [v for k, v in ch.items() if 'Mist' in k][0].astype(np.float32); return np.nan_to_num(rgb), (m[..., 0] if m.ndim == 3 else m)
-BASE = dict(ex=1., haze=(.11, .035, .12), dens=.0036, floor=.0, bloom=.55, streak=.22, sat=1.12, lift=(.004, .002, .010), vig=.34, ca=1.2)
+BASE = dict(ex=1., haze=(.11, .035, .12), dens=.0036, floor=.0, bloom=.55, streak=.22, sat=1.12, lift=(.004, .002, .010), vig=.34, ca=1.2, sky=.92)
 def agx(x):                                                                           # soft shoulder that keeps neon and gold saturated
     x = np.maximum(x, 0); L = x.max(-1, keepdims=True); s = L * (1 + L / 16) / (1 + L * .92); y = x * (s / np.maximum(L, 1e-6)); w = np.clip((L - 2.5) / 22, 0, .75); return y * (1 - w) + s * w
 def grade(rgb, mist, **k):
-    o = {**BASE, **k}; h, w = rgb.shape[:2]; q = w / 1080; z = mist * 600; f = (1 - np.exp(-z * o['dens']))[..., None] * .92; x = rgb * (1 - f * .8) + np.array(o['haze'], np.float32) * f; x = x * o['ex']
+    o = {**BASE, **k}; h, w = rgb.shape[:2]; q = w / 1080; z = mist * 600; f = (1 - np.exp(-z * o['dens']))[..., None] * .92; f = np.where(mist[..., None] > .985, f / .92 * o['sky'], f); x = rgb * (1 - f * .8) + np.array(o['haze'], np.float32) * f; x = x * o['ex']
     s = cv2.resize(np.minimum(x, 30), (w // 2, h // 2), interpolation=cv2.INTER_AREA); b = np.maximum(s - .75, 0); acc = 0; c = b
     for i, r in enumerate((3, 8, 20, 48)): rr = r * q; ds = max(1, int(rr // 4)); t = cv2.resize(b, (max(2, s.shape[1] // ds), max(2, s.shape[0] // ds)), interpolation=cv2.INTER_AREA); t = cv2.GaussianBlur(t, (0, 0), rr / ds); acc = acc + cv2.resize(t, (s.shape[1], s.shape[0]), interpolation=cv2.INTER_LINEAR) * (.42, .30, .20, .14)[i]
     hot = np.maximum(s - 5, 0); t = cv2.resize(hot, (s.shape[1] // 4, s.shape[0] // 2), interpolation=cv2.INTER_AREA); t = cv2.GaussianBlur(t, (0, 0), sigmaX=34 * q, sigmaY=.6); st = cv2.resize(t, (s.shape[1], s.shape[0])) * np.array((.5, .8, 1.5), np.float32)

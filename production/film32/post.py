@@ -3,9 +3,9 @@ import sys, os, math, subprocess, numpy as np, cv2; from multiprocessing import 
 from grade import grade, load; from shots import SHOTS, NF
 FD = '/mnt/skills/examples/canvas-design/canvas-fonts/'; ss = lambda x: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, x)))
 # words, first and last frame, font, size, centre height, fill, glow, way in, letter spacing
-TEXT = [('PAYDAY!', 3, 38, 'EricaOne-Regular', 250, .150, (255, 246, 190), (255, 150, 20), 'slam', 0), ('GONE BY', 256, 289, 'EricaOne-Regular', 150, .105, (255, 255, 255), (20, 30, 60), 'cut', 0), ('THE 5TH.', 266, 289, 'EricaOne-Regular', 190, .190, (255, 255, 255), (20, 30, 60), 'cut', 0),
+TEXT = [('PAYDAY!', 3, 38, 'EricaOne-Regular', 208, .150, (255, 246, 190), (255, 150, 20), 'slam', 0), ('GONE BY', 256, 289, 'EricaOne-Regular', 150, .105, (255, 255, 255), (20, 30, 60), 'cut', 0), ('THE 5TH.', 266, 289, 'EricaOne-Regular', 190, .190, (255, 255, 255), (20, 30, 60), 'cut', 0),
         ('WAIT.', 364, 396, 'EricaOne-Regular', 260, .150, (255, 255, 255), (20, 220, 90), 'slam', 0), ('GIVE IT', 402, 438, 'EricaOne-Regular', 190, .120, (255, 255, 255), (20, 220, 90), 'slam', 0), ('A PLAN.', 412, 438, 'EricaOne-Regular', 230, .220, (190, 255, 200), (20, 220, 90), 'slam', 0),
-        ('GIVE EVERY SHILLING A PLAN', 610, 654, 'Outfit-Bold', 60, .822, (255, 255, 255), (0, 0, 0), 'rise', .06), ('COMING SOON', 620, 654, 'Outfit-Bold', 36, .866, (150, 255, 180), (0, 0, 0), 'rise', .42)]
+        ('GIVE EVERY SHILLING A PLAN', 610, 654, 'Outfit-Bold', 54, .822, (255, 255, 255), (0, 0, 0), 'rise', .06), ('COMING SOON', 620, 654, 'Outfit-Bold', 36, .866, (150, 255, 180), (0, 0, 0), 'rise', .42)]
 C = {}
 def word(t, font, size, fill, glow, sp, q):
     k = (t, q)
@@ -34,7 +34,7 @@ def cook(a):
     img = grade(rgb, mist, **o)
     if img.shape[1] != W: img = cv2.resize(img, (W, W * 16 // 9), interpolation=cv2.INTER_LANCZOS4 if img.shape[1] < W else cv2.INTER_AREA)
     b = cv2.GaussianBlur(img, (0, 0), 1.1 * W / 1080); img = np.clip(img + .45 * (img - b), 0, 1)                      # a touch of bite
-    hits = {160: 1., 180: .7, 190: .7, 200: .7, 320: 1., 340: .6, 450: .4, 470: .4, 490: .4, 508: .5, 540: .5, 600: .9}
+    hits = {160: 1., 180: .7, 190: .7, 200: .7, 320: 1., 340: .6, 450: .4, 470: .4, 490: .4, 508: .5, 540: .2, 600: .9}
     for h, g in hits.items():
         if 0 <= f - h < 4: img = np.clip(img * (1 + .55 * g * math.exp(-(f - h) * 1.1)), 0, 1)
         if 0 <= f - h < 9: u = f - h; s = 1 + .035 * g * math.exp(-u * .5); M = cv2.getRotationMatrix2D((W / 2, W * 8 / 9), .5 * g * math.exp(-u * .45) * math.sin(u * 2.4), s); M[:, 2] += np.array([math.sin(u * 2.7), math.cos(u * 3.1)]) * 9 * W / 1080 * g * math.exp(-u * .45); img = cv2.warpAffine(img, M, (W, W * 16 // 9), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)

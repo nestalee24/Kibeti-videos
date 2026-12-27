@@ -18,7 +18,7 @@ def build(g):
     au = mat('titlegold', (0, 0, 0), .5, emit=(1., .93, .80), k=2.6); ged = mat('titleedge', (0, .02, .01), .3, emit=(.02, .9, .24), k=2.4); p.title = sign('KIBETI', 5.4, au, ged, .7, 'BigShoulders-Bold')
     # ---- the big phone, standing in the street like a door
     w, h = 4.5, 9.74; Q = Quads(); blk = mat('phoneblk', (.01, .01, .012), .12, .9, coat=1.); Q.box((0, .3, 0), (w + .28, .28, h + .28), blk, bottom=True); p.phone = keep(Q.make('phone'), True); bv = p.phone.modifiers.new('b', 'BEVEL'); bv.width = .25; bv.segments = 4; p.scr = {}
-    for k, s in (('logo', 2.6), ('app', 1.15)):
+    for k, s in (('logo', 2.6), ('app', 1.55)):
         q = Quads(); q.q([(-w, 0, -h), (w, 0, -h), (w, 0, h), (-w, 0, h)], [(0, 0), (1, 0), (1, 1), (0, 1)], mat('scr' + k, (0, 0, 0), 1., etex='scr_' + k, k=s, spec=0.)); o = q.make('scr' + k); o.parent = p.phone; p.scr[k] = keep(o)
     p.plight = keep(lamp('AREA', (0, -1, 0), (.08, 1., .32), 24000, 9., (0, -20, -6), None)); p.plight.parent = p.phone
     # ---- the last coin
