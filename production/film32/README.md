@@ -18,5 +18,5 @@ Everything is made here: no stock footage, no AI footage, no licensed music. App
 ```bash
 python3 score.py <workdir>
 bash final.sh <workdir>
-python3 post.py <workdir>/full <workdir>/mix.wav out.mp4 1080 17
+python3 post.py <workdir>/full <workdir>/mix.wav out.mp4 1080 20
 ```
