@@ -88,3 +88,10 @@ Plan (premium) switched on, via the app's own `activatePremium()`, off camera.
 - `video/Kibeti_Walkthrough_1080p_web.mp4`: 1920×1080 web copy (two-pass, about 1.1 Mb/s), plus `video/Kibeti_Walkthrough_captions.srt`.
 - Audio: −15.5 LUFS integrated, peak about −2.3 dBFS; music −34.5 LUFS under the voice. Narration QA'd with Whisper and a separate QA agent; one splice fixed a
   pause inside "fifteen thousand" (scene 3).
+
+## Where finished videos go in Drive
+
+- `Final/Marketing videos` and `Final/Explainer videos`: finished videos only. Each has `With voice` and `No voice`.
+- `Drafts`: rough, unfinished or replaced versions, also split into `With voice` and `No voice`.
+- Names: `Kbt_<number>_<Topic>.mp4`, for example `Kbt_01_Savings.mp4`. Add `_No_Voice` when there is no voice-over, and `_Draft` (plus `_v2`, `_v3`) for anything in Drafts.
+- Numbers so far: 01 Savings, 02 Take Home Pay, 03 Paste SMS, 04 Auto Budget, 05 Bills (on hold), 06 Shopping List, 07 Shilling Machine, 08 Payday. Next is 09. Explainers: 01 Budget Setup, 02 App Walkthrough.
